@@ -171,17 +171,17 @@ const milkyLayers = [];
   const lat = (L, w) => gauss() * w * (1 + 1.6 * Math.exp(-L * L / 0.35));
   const starsN = LITE ? 9000 : 22000;
   layer(starsN, () => { const L = lon(); return [L, lat(L, 0.12)]; },
-    (c, L) => { const k = 0.12 + r() ** 2 * 0.6; c.copy(white).lerp(r() < 0.5 ? warm : cool, r() * 0.7).multiplyScalar(k); },
-    1.2, 0.8, null);
+    (c, L) => { const k = 0.25 + r() ** 2 * 0.75; c.copy(white).lerp(r() < 0.5 ? warm : cool, r() * 0.7).multiplyScalar(k); },
+    1.5, 0.95, null);
   const dust = softDot(64);
   const tints = [hex('#7c3aed'), hex('#a855f7'), hex('#3b82f6'), hex('#22d3ee'), hex('#f59e0b'), hex('#fbbf24')];
   layer(LITE ? 160 : 340, () => { const L = lon(); return [L, lat(L, 0.09)]; },
     (c, L) => { // gold toward the centre, purple/blue along the arms
       const centre = Math.exp(-L * L / 0.3);
       c.copy(tints[r() < centre * 0.8 ? 4 + (r() * 2 | 0) : (r() * 4 | 0)]).multiplyScalar(0.55 + r() * 0.45); },
-    150, 0.04, dust);
+    170, 0.075, dust);
   layer(LITE ? 70 : 150, () => { const L = gauss() * 0.6; return [L, lat(L, 0.06)]; },
-    c => c.copy(warm).lerp(white, r() * 0.5), 80, 0.04, dust);
+    c => c.copy(warm).lerp(white, r() * 0.5), 95, 0.08, dust);
 }
 
 /* ── pass 2: journey scene (everything Sun-relative) ──────────── */
