@@ -447,6 +447,13 @@ const v = (x, y, z) => [x, y, z];
 // Contact: above the disk on the Sun's side, looking at the centre, so the spiral fills the view
 const GAL_VIEW = galCentre.clone().addScaledVector(galPole, 2600).addScaledVector(toSun, 1300).toArray();
 const GAL_LOOK = galCentre.clone().addScaledVector(toSun, 260).toArray();
+// wide screens: turn the view left by ~42% of the half-width so the spiral sits right of the contact column
+const galLook = () => {
+  if (cam.aspect < 1.1) return GAL_LOOK;
+  const L = new THREE.Vector3(...GAL_LOOK), V = new THREE.Vector3(...GAL_VIEW), d = L.clone().sub(V);
+  const right = d.clone().cross(cam.up).normalize();
+  return L.addScaledVector(right, -d.length() * Math.tan(27.5 * DEG) * cam.aspect * 0.42).toArray();
+};
 // Hero: aim left of the Sun so it sits ~45% right of centre on wide screens (the empty side of the
 // hero); on portrait screens there is no side, so it stays centred behind the text.
 const heroShift = () => { const tanH = Math.tan(27.5 * DEG) * cam.aspect;
@@ -462,7 +469,7 @@ function keyframes(t) {
     { pos: v(0, 30, 95), look: v(cam.aspect < 1.1 ? 0 : heroShift() * 2.3, cam.aspect < 1.1 ? -40 : 4, 0), dim: 1 }, // 3 Work: system small, behind the card column; open sky for the project constellation
     { pos: around(6.5, 2.2), look: v(sat.x, sat.y, sat.z), dim: 1 }, // 4 Awards: around Saturn
     { pos: v(-26, 34, 46), look: v(0, 0, 0), dim: 0.6 },          // 5 Stack: pulled back, dimmed
-    { pos: GAL_VIEW, look: GAL_LOOK, dim: 1 },                      // 6 Contact: out of the galaxy, the Sun one star in it
+    { pos: GAL_VIEW, look: galLook(), dim: 1 },                      // 6 Contact: out of the galaxy, the Sun one star in it
   ];
 }
 
