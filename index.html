@@ -337,11 +337,13 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   .awards__txt .psr__txt{font-size:14px;line-height:1.5;margin-top:10px!important}}
 .about-card .hero__contact{padding-left:0;padding-right:0}
 
-.star-tip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;white-space:nowrap;margin:-9px 0 0 16px;
-  font-family:var(--mono);font-size:12px;color:#e9e6ff;padding:4px 10px;border-radius:999px;
-  background:rgba(3,0,20,.7);border:1px solid rgba(167,139,250,.45)}
-.star-tip::before{content:"";position:absolute;left:-22px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;
-  border:1px solid rgba(167,139,250,.8)}
+.star-tip{position:fixed;left:0;top:0;z-index:5;width:0;height:0;pointer-events:none}
+.star-tip::before{content:"";position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;
+  border:1px solid rgba(196,181,253,.9);box-shadow:0 0 12px rgba(167,139,250,.6)}
+.star-tip span{position:absolute;left:18px;top:-13px;white-space:nowrap;font-family:var(--mono);font-size:12px;color:#e9e6ff;
+  padding:4px 10px;border-radius:999px;background:rgba(3,0,20,.75);border:1px solid rgba(167,139,250,.45)}
+.sky-note{margin-top:calc(var(--u)*1.5);font-family:var(--mono);font-size:var(--t-xs);color:var(--accent2);opacity:.9}
+@media (pointer:coarse){.sky-note .fine{display:none}}
 .credits{position:relative;text-align:center;padding:0 24px 18px;font-family:var(--mono);font-size:11px;color:var(--faint)}
 .credits a{color:inherit;text-decoration:underline dotted}
 </style>
@@ -378,6 +380,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <p class="hero__role grad" data-t="barRole"></p>
       <p class="hero__sub" data-t="tagline"></p>
       <div class="hero__keys" data-t="heroKeys"></div>
+      <p class="sky-note">✦ <span data-t="skyNote"></span><span class="fine" data-t="skyHint"></span></p>
       <div class="hero__cta">
         <a class="btn btn--solid" data-magnet href="#work" data-t="ctaWork"></a>
         <a class="btn btn--line" data-magnet href="https://github.com/TolaHiep" target="_blank" rel="noopener">GitHub</a>

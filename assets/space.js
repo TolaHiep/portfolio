@@ -153,7 +153,7 @@ const texLoader = new THREE.TextureLoader();
 // the sky has its own pass (before the system) so it can never cover a planet
 const skyScene = new THREE.Scene(), skyRoot = new THREE.Group();
 skyRoot.quaternion.copy(galactic.quaternion); skyScene.add(skyRoot);
-const skyMat = new THREE.MeshBasicMaterial({ color: 0x9a9a9a, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false,
+const skyMat = new THREE.MeshBasicMaterial({ color: 0xc0c0c0, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false,
   blending: THREE.AdditiveBlending });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 64, 32), skyMat);
 skyRoot.add(sky);
@@ -166,20 +166,27 @@ const starMat = new THREE.ShaderMaterial({
   vertexShader: `
     attribute float aSize; attribute vec3 aColor; attribute float aNear; attribute float aSeed;
     uniform float uTime, uPR; uniform vec2 uShift;
-    varying vec3 vColor; varying float vTw;
+    varying vec3 vColor; varying float vTw; varying float vSpike;
     void main() {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       gl_Position.xy += uShift * aNear * gl_Position.w;
-      vTw = 0.78 + 0.22 * sin(uTime * (1.3 + aSeed * 2.7) + aSeed * 50.0);
+      // scintillation: two beating waves per star, so the flicker never looks like a clean pulse
+      float w = sin(uTime * (2.1 + aSeed * 3.3) + aSeed * 50.0) * sin(uTime * (0.7 + aSeed * 1.9) + aSeed * 17.0);
+      vTw = 0.62 + 0.38 * (0.5 + 0.5 * w);
+      vSpike = clamp((aSize - 7.5) / 6.0, 0.0, 1.0);
       vColor = aColor;
-      gl_PointSize = aSize * uPR * (0.85 + 0.15 * vTw);
+      gl_PointSize = aSize * uPR * (0.8 + 0.25 * vTw) * (1.0 + vSpike * 1.6);
     }`,
   fragmentShader: `
-    uniform float uOpacity; varying vec3 vColor; varying float vTw;
+    uniform float uOpacity; varying vec3 vColor; varying float vTw; varying float vSpike;
     void main() {
-      float d = length(gl_PointCoord - 0.5) * 2.0;
+      vec2 p = (gl_PointCoord - 0.5) * 2.0;
+      float d = length(p) * (1.0 + vSpike * 1.6);              // the core keeps its size inside the bigger sprite
       float a = exp(-d * d * 7.0) + 0.35 * exp(-d * 3.5);   // sharp core + soft halo
       a *= smoothstep(1.0, 0.7, d);
+      // four-point diffraction spikes, only on the brightest stars, breathing with the twinkle
+      float sp = exp(-abs(p.y) * 60.0) * (1.0 - abs(p.x)) + exp(-abs(p.x) * 60.0) * (1.0 - abs(p.y));
+      a += vSpike * sp * 0.9 * vTw;
       gl_FragColor = vec4(vColor * a * vTw * uOpacity, 1.0);
     }`,
   transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
@@ -216,29 +223,31 @@ async function loadStars() {
 }
 
 // hover a bright star: its name and distance (only over empty sky, never over the page's text)
-const tip = document.createElement('div'); tip.className = 'star-tip'; tip.hidden = true; document.body.appendChild(tip);
+const tip = document.createElement('div'), tipLabel = document.createElement('span');
+tip.className = 'star-tip'; tip.hidden = true; tip.appendChild(tipLabel); document.body.appendChild(tip);
 const tipV = new THREE.Vector3();
-let tipPt = null, tipQueued = false;
+let tipPt = null;
 function starTip() {
-  tipQueued = false;
   if (!tipPt || !stars.visible || starMat.uniforms.uOpacity.value < 0.5) { tip.hidden = true; return; }
-  const pos = stars.geometry.attributes.position, w = innerWidth, h = innerHeight;
+  const pos = stars.geometry.attributes.position, near = stars.geometry.attributes.aNear, shift = starMat.uniforms.uShift.value;
+  const w = innerWidth, h = innerHeight;
   let best = null, bd = 18 * 18;
   for (const [i, name, ly] of starNames) {
     tipV.fromBufferAttribute(pos, i).applyMatrix4(skyRoot.matrixWorld).project(cam);
     if (tipV.z > 1) continue;
+    const nr = near.getX(i); tipV.x += shift.x * nr; tipV.y += shift.y * nr;   // as the vertex shader does
     const dx = (tipV.x + 1) / 2 * w - tipPt.x, dy = (1 - tipV.y) / 2 * h - tipPt.y, dd = dx * dx + dy * dy;
     if (dd < bd) { bd = dd; best = [name, ly, (tipV.x + 1) / 2 * w, (1 - tipV.y) / 2 * h]; }
   }
   if (!best) { tip.hidden = true; return; }
   const vi = document.documentElement.lang === 'vi';
-  tip.textContent = `${best[0]} · ${best[1].toLocaleString(vi ? 'vi' : 'en')} ${vi ? 'năm ánh sáng' : 'light-years'}`;
+  tipLabel.textContent = `${best[0]} · ${best[1].toLocaleString(vi ? 'vi' : 'en')} ${vi ? 'năm ánh sáng' : 'light-years'}`;
   tip.style.transform = `translate(${best[2]}px,${best[3]}px)`; tip.hidden = false;
 }
 if (matchMedia('(pointer: fine)').matches)
   addEventListener('pointermove', e => {
-    tipPt = e.target.closest('a,button,p,h1,h2,h3,li,img,input,.pcard,.sk,.bar,.pill,.awards__viewport') ? null : { x: e.clientX, y: e.clientY };
-    if (!tipQueued) { tipQueued = true; requestAnimationFrame(starTip); }
+    tipPt = e.target.closest('a,button,img,input,.pcard,.sk,.bar,.awards__viewport') ? null : { x: e.clientX, y: e.clientY };
+    if (!tipPt) tip.hidden = true;   // the frame loop re-places it every frame, so it stays on its star as the camera eases
   }, { passive: true });
 const diskMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 const disk = new THREE.Mesh(new THREE.PlaneGeometry(GAL_S, GAL_S).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), diskMat);
@@ -504,6 +513,7 @@ function frame(dt) {
   if (sky.visible || stars.visible) renderer.render(skyScene, cam);
   renderer.clearDepth();
   renderer.render(scene, cam);
+  if (tipPt) starTip();
 }
 
 function loop(now) {
