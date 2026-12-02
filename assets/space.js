@@ -129,23 +129,6 @@ function ringTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-/* ── pass 1: Mẫu 1 starfield, own camera, ignores scroll ───────── */
-const starScene = new THREE.Scene();
-const starCam = new THREE.PerspectiveCamera(75, 1, 0.1, 10);
-starCam.position.z = 1;
-const starGroup = new THREE.Group(); starGroup.rotation.z = Math.PI / 4; starScene.add(starGroup);
-{
-  const n = 1667, pos = new Float32Array(n * 3), r = rng(1);
-  for (let i = 0; i < n; i++) { // uniform in a sphere of radius 1.2
-    const u = r(), v = r(), w = Math.cbrt(r()) * 1.2, th = u * Math.PI * 2, ph = Math.acos(2 * v - 1);
-    pos.set([w * Math.sin(ph) * Math.cos(th), w * Math.sin(ph) * Math.sin(th), w * Math.cos(ph)], i * 3);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  // ponytail: size 0.0025 vs Mẫu 1's 0.002 — three's PointsMaterial rounds tiny points away on 1x screens
-  starGroup.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.0025, sizeAttenuation: true,
-    transparent: true, depthWrite: false })));
-}
-
 /* ── pass 2: journey scene (everything Sun-relative) ──────────── */
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 9000);
@@ -167,14 +150,96 @@ const galactic = new THREE.Group();
 galactic.quaternion.setFromEuler(new THREE.Euler(-0.62, 0.95, 1.05));
 scene.add(galactic);
 const texLoader = new THREE.TextureLoader();
-// the sky has its own pass (after the starfield, before the system) so it can never cover a planet;
-// additive, so its black stays see-through to the Mẫu 1 stars
+// the sky has its own pass (before the system) so it can never cover a planet
 const skyScene = new THREE.Scene(), skyRoot = new THREE.Group();
 skyRoot.quaternion.copy(galactic.quaternion); skyScene.add(skyRoot);
-const skyMat = new THREE.MeshBasicMaterial({ color: 0xcccccc, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false,
+const skyMat = new THREE.MeshBasicMaterial({ color: 0x9a9a9a, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false,
   blending: THREE.AdditiveBlending });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 64, 32), skyMat);
 skyRoot.add(sky);
+
+// Real stars: the HYG catalogue v4.1 (astronexus, CC BY-SA 4.0), every star to magnitude 7.5 (~26k), each where it
+// is in the sky, as bright as it is and coloured by its B-V index (blue-white hot → orange cool). Drawn as round
+// glows that twinkle; nearer stars shift more with the pointer (parallax), so the sky has depth.
+const starMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uShift: { value: new THREE.Vector2() }, uOpacity: { value: 1 }, uPR: { value: 1 } },
+  vertexShader: `
+    attribute float aSize; attribute vec3 aColor; attribute float aNear; attribute float aSeed;
+    uniform float uTime, uPR; uniform vec2 uShift;
+    varying vec3 vColor; varying float vTw;
+    void main() {
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      gl_Position.xy += uShift * aNear * gl_Position.w;
+      vTw = 0.78 + 0.22 * sin(uTime * (1.3 + aSeed * 2.7) + aSeed * 50.0);
+      vColor = aColor;
+      gl_PointSize = aSize * uPR * (0.85 + 0.15 * vTw);
+    }`,
+  fragmentShader: `
+    uniform float uOpacity; varying vec3 vColor; varying float vTw;
+    void main() {
+      float d = length(gl_PointCoord - 0.5) * 2.0;
+      float a = exp(-d * d * 7.0) + 0.35 * exp(-d * 3.5);   // sharp core + soft halo
+      a *= smoothstep(1.0, 0.7, d);
+      gl_FragColor = vec4(vColor * a * vTw * uOpacity, 1.0);
+    }`,
+  transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+const stars = new THREE.Points(new THREE.BufferGeometry(), starMat);
+stars.visible = false; stars.renderOrder = 1; stars.frustumCulled = false; skyRoot.add(stars);
+const STAR_R = 3000;
+let starNames = [];                        // [index, name, light-years] for the brightest named stars
+const bvColor = (bv, c) => {               // B-V → rough RGB along the blackbody locus
+  const k = [[-0.3, 0.6, 0.72, 1], [0, 0.82, 0.88, 1], [0.6, 1, 0.96, 0.88], [1.2, 1, 0.8, 0.58], [2, 1, 0.62, 0.4]];
+  let i = 0; while (i < k.length - 2 && bv > k[i + 1][0]) i++;
+  const t = Math.min(1, Math.max(0, (bv - k[i][0]) / (k[i + 1][0] - k[i][0])));
+  return c.setRGB(k[i][1] + (k[i + 1][1] - k[i][1]) * t, k[i][2] + (k[i + 1][2] - k[i][2]) * t, k[i][3] + (k[i + 1][3] - k[i][3]) * t);
+};
+async function loadStars() {
+  const [buf, names] = await Promise.all([fetch('assets/sky/stars.bin').then(r => r.arrayBuffer()),
+    fetch('assets/sky/stars.json').then(r => r.json())]);
+  const n = new DataView(buf).getUint32(0, true), dir = new Int16Array(buf, 4, n * 3);
+  const mag = new Uint8Array(buf, 4 + n * 6, n), bv = new Uint8Array(buf, 4 + n * 7, n), nr = new Uint8Array(buf, 4 + n * 8, n);
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), near = new Float32Array(n), seed = new Float32Array(n);
+  const c = new THREE.Color(), r = rng(11);
+  for (let i = 0; i < n; i++) {
+    for (let a = 0; a < 3; a++) pos[i * 3 + a] = dir[i * 3 + a] / 32767 * STAR_R;
+    const m = mag[i] / 25 - 1.5;
+    size[i] = Math.min(15, 2 + Math.max(0, 7 - m) * 1.45);                         // brighter = bigger glow
+    bvColor(bv[i] / 100 - 0.4, c).multiplyScalar(Math.min(1, Math.max(0.32, Math.pow(10, -0.4 * (m - 4.2)))));
+    col.set([c.r, c.g, c.b], i * 3);
+    near[i] = nr[i] / 255; seed[i] = r();
+  }
+  const g = stars.geometry;
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); g.setAttribute('aNear', new THREE.BufferAttribute(near, 1));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  starNames = names; stars.visible = true;
+}
+
+// hover a bright star: its name and distance (only over empty sky, never over the page's text)
+const tip = document.createElement('div'); tip.className = 'star-tip'; tip.hidden = true; document.body.appendChild(tip);
+const tipV = new THREE.Vector3();
+let tipPt = null, tipQueued = false;
+function starTip() {
+  tipQueued = false;
+  if (!tipPt || !stars.visible || starMat.uniforms.uOpacity.value < 0.5) { tip.hidden = true; return; }
+  const pos = stars.geometry.attributes.position, w = innerWidth, h = innerHeight;
+  let best = null, bd = 18 * 18;
+  for (const [i, name, ly] of starNames) {
+    tipV.fromBufferAttribute(pos, i).applyMatrix4(skyRoot.matrixWorld).project(cam);
+    if (tipV.z > 1) continue;
+    const dx = (tipV.x + 1) / 2 * w - tipPt.x, dy = (1 - tipV.y) / 2 * h - tipPt.y, dd = dx * dx + dy * dy;
+    if (dd < bd) { bd = dd; best = [name, ly, (tipV.x + 1) / 2 * w, (1 - tipV.y) / 2 * h]; }
+  }
+  if (!best) { tip.hidden = true; return; }
+  const vi = document.documentElement.lang === 'vi';
+  tip.textContent = `${best[0]} · ${best[1].toLocaleString(vi ? 'vi' : 'en')} ${vi ? 'năm ánh sáng' : 'light-years'}`;
+  tip.style.transform = `translate(${best[2]}px,${best[3]}px)`; tip.hidden = false;
+}
+if (matchMedia('(pointer: fine)').matches)
+  addEventListener('pointermove', e => {
+    tipPt = e.target.closest('a,button,p,h1,h2,h3,li,img,input,.pcard,.sk,.bar,.pill,.awards__viewport') ? null : { x: e.clientX, y: e.clientY };
+    if (!tipQueued) { tipQueued = true; requestAnimationFrame(starTip); }
+  }, { passive: true });
 const diskMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 const disk = new THREE.Mesh(new THREE.PlaneGeometry(GAL_S, GAL_S).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), diskMat);
 disk.position.set(GAL_S * SUN_OFF, 0, 0); disk.visible = false; galactic.add(disk);
@@ -244,7 +309,7 @@ for (const [s, o, col] of [[11, 0.9, '#ffd27a'], [34, 0.35, '#ff9a3c'], [90, 0.1
 // fixed screen-size glint: from far away (Hero, Contact) the whole system reads as one star
 const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: '#fff4dc', sizeAttenuation: false,
   transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-glint.scale.setScalar(0.08); scene.add(glint);
+glint.scale.setScalar(0.02); scene.add(glint);
 
 // asteroid belt between Mars and Jupiter
 const belt = (() => {
@@ -362,7 +427,7 @@ function resize() {
   if (!w || !h || (w === cw && h === ch)) return;
   cw = w; ch = h;
   renderer.setSize(w, h, false);
-  starCam.aspect = cam.aspect = w / h; starCam.updateProjectionMatrix(); cam.updateProjectionMatrix();
+  cam.aspect = w / h; cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 resize();
@@ -398,7 +463,6 @@ function updateBodies(dt) {
 
 function frame(dt) {
   t += dt;
-  starGroup.rotation.x -= dt / 30; starGroup.rotation.y -= dt / 45;
   belt.rotation.y += dt * 0.01;
   if (sunMat.uniforms) sunMat.uniforms.t.value = t;
   sun.rotation.y += dt * 0.05;
@@ -418,20 +482,26 @@ function frame(dt) {
   if (!snapped) { camPos.set(k.pos[0], k.pos[1], k.pos[2]); camLook.set(...k.look); snapped = true; }
   cam.position.copy(camPos); cam.lookAt(camLook);
   const d = camPos.length();
-  glint.material.opacity = Math.min(1, Math.max(0, (d - 120) / 200));
+  // a small star that twinkles, like the real stars around it
+  glint.material.opacity = Math.min(1, Math.max(0, (d - 120) / 200)) * (0.8 + 0.2 * Math.sin(t * 2.3) * Math.sin(t * 3.7));
+  glint.scale.setScalar(0.018 * (0.9 + 0.1 * Math.sin(t * 2.9)));
   // inside → outside: the sky band hands over to the disk as we pull away from the Sun
   const out = Math.min(1, Math.max(0, (d - 250) / 1400));
   skyRoot.position.copy(camPos);
   skyMat.opacity = skyMat.map ? 1 - out : 0;
   sky.visible = skyMat.opacity > 0.01;
+  if (stars.visible) {
+    const u = starMat.uniforms;
+    u.uTime.value = t; u.uPR.value = renderer.getPixelRatio(); u.uOpacity.value = 1 - 0.6 * out;
+    u.uShift.value.x += (mouse.x * 0.035 - u.uShift.value.x) * 0.06; u.uShift.value.y += (-mouse.y * 0.035 - u.uShift.value.y) * 0.06;
+  }
   disk.visible = !!diskMat.map && out > 0.01; diskMat.opacity = 0.72 * out;
   if (diskStars) { const o = Math.min(1, Math.max(0, (d - 120) / 900)); diskStars.visible = o > 0.01; diskStars.material.opacity = 0.85 * o; }
   dim += (k.dim * reading - dim) * (1 - Math.pow(0.95, dt * 60));
   canvas.style.opacity = dim.toFixed(3);
 
   renderer.clear();
-  renderer.render(starScene, starCam);
-  if (sky.visible) renderer.render(skyScene, cam);
+  if (sky.visible || stars.visible) renderer.render(skyScene, cam);
   renderer.clearDepth();
   renderer.render(scene, cam);
 }
@@ -449,7 +519,7 @@ function loop(now) {
   raf = requestAnimationFrame(loop);
 }
 
-requestAnimationFrame(() => { idle(drainTextures); loadSky(); });
+requestAnimationFrame(() => { idle(drainTextures); loadSky(); loadStars().catch(() => {}); });
 {
   document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(raf);

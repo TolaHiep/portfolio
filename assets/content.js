@@ -172,9 +172,9 @@ const CONTENT = {
     ],
 
     about:[
-      'Tôi là Nguyễn Mạnh Hiệp, Full-stack AI Engineer chuyên phát triển ứng dụng web full-stack và tích hợp AI vào sản phẩm. Tôi có thể nhận một sản phẩm từ ý tưởng ban đầu và đưa nó tới lúc vận hành thực tế: phân tích yêu cầu, thiết kế kiến trúc, phát triển backend và frontend, triển khai lên server và theo dõi hệ thống sau khi đưa vào sử dụng.',
-      'Các hệ thống tôi đã xây gồm phòng họp trực tuyến có phiên dịch theo thời gian thực, dashboard quản trị nhiều chức năng, luồng OCR tự động điền hồ sơ và các tính năng LLM gắn vào quy trình nghiệp vụ. Tôi làm chủ yếu với Next.js, React và TypeScript ở frontend; FastAPI và Node.js ở backend; PostgreSQL và Redis cho dữ liệu; Docker và GitHub Actions cho triển khai. Bên cạnh đó, tôi tự phát triển một số dự án cá nhân: SmartSale, phần mềm bán hàng gom chat Zalo, đơn hàng, cuộc gọi và livestream của shop nhỏ vào một nơi; LexiPet, app desktop học từ vựng; và Ely Finance, trợ lý tài chính cá nhân trên Telegram tự ghi chi tiêu từ biên lai ngân hàng và lập kế hoạch riêng cho từng người.',
-      'Khi xây một hệ thống, tôi chú trọng những yếu tố giúp nó chạy ổn định khi có người dùng thật: API rõ ràng, dữ liệu nhất quán, có phương án dự phòng khi một thành phần gặp lỗi, và bộ test tự động đủ tin cậy để mỗi lần cập nhật không làm hỏng tính năng cũ.'
+      'Tôi nhận một sản phẩm từ ý tưởng ban đầu và đưa nó tới lúc vận hành thật: phân tích yêu cầu, thiết kế kiến trúc, làm backend và frontend, triển khai lên server và theo dõi hệ thống.',
+      'Tôi làm chủ yếu với Next.js, React, TypeScript ở frontend; FastAPI, Node.js ở backend; PostgreSQL, Redis cho dữ liệu; Docker, GitHub Actions cho triển khai; và gắn LLM, AI agent vào quy trình nghiệp vụ.',
+      'Tôi chú trọng để hệ thống chạy ổn định khi có người dùng thật: API rõ ràng, dữ liệu nhất quán, có dự phòng khi một phần gặp lỗi, và test tự động đủ tin cậy cho mỗi lần cập nhật.'
     ]
   },
 
@@ -304,9 +304,9 @@ const CONTENT = {
     ],
 
     about:[
-      'I am Nguyen Manh Hiep, a Full-stack AI Engineer specialising in full-stack web applications and AI integration. I can take a product from the first idea to day-to-day operation: analysing requirements, designing the architecture, building the backend and frontend, deploying to servers and monitoring the system once it is in use.',
-      'The systems I have built include an online meeting room with real-time interpretation, multi-feature admin dashboards, an OCR pipeline that fills in paperwork automatically, and LLM features built into business workflows. I work mainly with Next.js, React and TypeScript on the frontend; FastAPI and Node.js on the backend; PostgreSQL and Redis for data; and Docker and GitHub Actions for deployment. I also build my own projects: SmartSale, sales software that brings a small shop\'s Zalo chat, orders, calls and livestream selling into one place; LexiPet, a desktop vocabulary app; and Ely Finance, a personal finance assistant on Telegram that logs spending from bank receipts and builds a plan for each user.',
-      'When I build a system, I focus on what keeps it stable once real users arrive: clear APIs, consistent data, a fallback when a component fails, and automated tests reliable enough that each update does not break existing features.'
+      'I take a product from the first idea to day-to-day operation: analysing requirements, designing the architecture, building the backend and frontend, deploying to servers and monitoring the system.',
+      'I work mainly with Next.js, React and TypeScript on the frontend; FastAPI and Node.js on the backend; PostgreSQL and Redis for data; Docker and GitHub Actions for deployment; and I build LLM features and AI agents into business workflows.',
+      'I focus on what keeps a system stable once real users arrive: clear APIs, consistent data, a fallback when a part fails, and automated tests reliable enough for every update.'
     ]
   }
 };
