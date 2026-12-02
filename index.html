@@ -66,6 +66,10 @@ html.no-space #space{display:none}
   #glow{display:none}
 }
 
+/* ─── open: content straight on the sky, no card edge (a soft shade + text shadow for legibility) ─── */
+.open{position:relative;isolation:isolate;text-shadow:0 1px 12px rgba(3,0,20,.95),0 0 2px rgba(3,0,20,.8)}
+.open::before{content:"";position:absolute;inset:-12% -8%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(3,0,20,.55),rgba(3,0,20,.3) 60%,transparent)}
 /* ─── glass ───────────────────────────────────────────────── */
 .glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
@@ -184,17 +188,26 @@ html.no-space #space{display:none}
 .hero__contact a:hover{color:var(--accent);padding-left:6px}
 
 /* ─── projects: Mẫu 1 image cards ─────────────────────────── */
-#projects{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2)}
-@media (max-width:1100px){#projects{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:600px){#projects{grid-template-columns:1fr}}
-.pcard{display:flex;flex-direction:column;overflow:hidden;color:inherit;
+.strip{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
+#projects{display:flex;gap:clamp(16px,2vw,32px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  padding:8px max(24px,calc(50vw - 620px)) 18px;scroll-padding:0 max(24px,calc(50vw - 620px));
+  scrollbar-width:thin;scrollbar-color:rgba(112,66,248,.6) transparent;overscroll-behavior-x:contain}
+#projects::-webkit-scrollbar{height:6px}#projects::-webkit-scrollbar-thumb{background:rgba(112,66,248,.6);border-radius:9px}
+#projects > .pcard{flex:0 0 clamp(270px,34vw,560px);scroll-snap-align:start}
+@media (max-width:600px){#projects > .pcard{flex-basis:84vw}}
+.strip__nav{display:flex;justify-content:center;gap:12px;margin-top:6px}
+.snav{width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(3,0,20,.6);color:#fff;
+  font-size:22px;cursor:pointer;transition:border-color .2s,color .2s,opacity .2s}
+.snav:hover{border-color:var(--accent);color:var(--accent)}.snav:disabled{opacity:.3;cursor:default}
+.pcard{display:flex;flex-direction:column;color:inherit;text-shadow:0 1px 10px rgba(3,0,20,.95);
   transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
-a.pcard:hover,a.pcard:focus-visible{transform:translateY(-6px);border-color:rgba(34,211,238,.45);
-  box-shadow:0 0 0 1px rgba(34,211,238,.2),0 18px 40px -12px rgba(112,66,248,.75)}
-.pcard__img{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line)}
+a.pcard:hover,a.pcard:focus-visible{transform:translateY(-6px)}
+a.pcard:hover .pcard__img,a.pcard:focus-visible .pcard__img{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 1px rgba(34,211,238,.2),0 22px 50px -14px rgba(112,66,248,.85)}
+.pcard__img{aspect-ratio:16/10;overflow:hidden;border-radius:14px;border:1px solid var(--line-strong);
+  box-shadow:0 18px 50px -20px rgba(112,66,248,.7)}
 .pcard__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1)}
 a.pcard:hover .pcard__img img{transform:scale(1.06)}
-.pcard__body{flex:1;display:flex;flex-direction:column;gap:8px;padding:calc(var(--u)*1.75) calc(var(--u)*2) calc(var(--u)*2)}
+.pcard__body{flex:1;display:flex;flex-direction:column;gap:8px;padding:calc(var(--u)*1.5) 4px 0}
 .pcard__top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pcard h3{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0;line-height:1.25}
 .pcard__year{font-family:var(--mono);font-size:var(--t-xs);color:var(--muted)}
@@ -305,11 +318,8 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   .about-card .hero__contact{flex-direction:row;flex-wrap:wrap;gap:0 calc(var(--u)*2.5);padding:0;margin-top:var(--u);
     background:none;border:0;box-shadow:none;backdrop-filter:none;font-size:var(--t-xs)}
   .about-card .hero__contact > *{border:0;min-height:36px}
-  /* work: image height follows the screen so two rows fit */
-  #projects{width:min(1440px,calc(100vw - 48px));margin-left:calc(50% - min(720px,50vw - 24px))}
-  .pcard__img{aspect-ratio:16/10;height:auto}
-  #projects{row-gap:12px}
-  .pcard__body{padding:calc(var(--u)*1.25) calc(var(--u)*2) calc(var(--u)*1.5);gap:6px}
+  /* work: one row; the cover width follows the screen height so the row fits one screen */
+  #projects > .pcard{flex-basis:min(560px,34vw,calc((100vh - 400px) * 1.6))}
   .pcard p{font-size:14.5px}
   .pcard__img img{object-position:top}
   .pcard p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -326,6 +336,8 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   .awards__txt .psr__txt{font-size:14px;line-height:1.5;margin-top:10px!important}}
 .about-card .hero__contact{padding-left:0;padding-right:0}
 
+.credits{position:relative;text-align:center;padding:0 24px 18px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.credits a{color:inherit;text-decoration:underline dotted}
 </style>
 </head>
 <body>
@@ -375,7 +387,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <h2 class="grad" data-t="name"></h2>
     </div>
     <div class="grid about-grid">
-      <div class="about-card glass" data-reveal data-from="right">
+      <div class="about-card open" data-reveal data-from="right">
         <div class="about" id="hero-about"></div>
         <div class="hero__edu">
           <span data-t="eduSchool"></span> · <span data-t="eduDegree"></span> · <span data-t="eduYears"></span>
@@ -400,7 +412,8 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <span class="pill"><svg><use href="#sparkle"/></svg><span>01 · <span id="work-count"></span></span></span>
       <h2 data-t="workTitle"></h2>
     </div>
-    <div id="projects"></div>
+    <div class="strip" data-reveal><div id="projects" tabindex="0"></div>
+      <div class="strip__nav"><button class="snav" type="button" data-dir="-1" aria-label="Previous project">&lsaquo;</button><button class="snav" type="button" data-dir="1" aria-label="Next project">&rsaquo;</button></div></div>
   </section>
 
   <section id="awards" class="section">
@@ -408,7 +421,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <span class="pill"><svg><use href="#sparkle"/></svg><span>02 · 2026</span></span>
       <h2 data-t="awardsTitle"></h2>
     </div>
-    <div class="grid awards-card glass" id="awards-body"></div>
+    <div class="grid awards-card open" id="awards-body"></div>
   </section>
 
   <section id="stack" class="section">
@@ -447,6 +460,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
     <a href="#top" data-t="barRole"></a>
   </div>
 </main>
+<footer class="credits">Sky: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · Milky Way: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/content.js"></script>
@@ -486,7 +500,7 @@ function projectCard(p, c, i) {
   const tag = href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : 'article';
   const go = p.demo ? `${esc(c.liveDemo)} →` : p.github ? `${esc(c.viewCode)} →` : esc(c.privateRepo);
   return `
-    <${tag} class="pcard glass" data-reveal>
+    <${tag} class="pcard">
       <div class="pcard__img"><img src="assets/covers/${esc(p.id)}.webp" alt="" width="960" height="600" loading="lazy"></div>
       <div class="pcard__body">
         <div class="pcard__top"><h3>${esc(p.name)}</h3><span class="pcard__year">${esc(p.year)}</span></div>
@@ -531,6 +545,7 @@ function render() {
   startAwardCarousel();
 
   document.getElementById('projects').innerHTML = c.projects.map((p, i) => projectCard(p, c, i)).join('');
+  requestAnimationFrame(stripEnds);
 
   // Mẫu 1 Skills: every brand logo in one pyramid (widest row first), the rest of the stack as one line
   const all = c.stack.flatMap(g => g.items), logos = all.filter(i => ICON[i]), words = all.filter(i => !ICON[i]);
@@ -631,6 +646,16 @@ function heroIntro() {
 const starPath = new ResizeObserver(es => es.forEach(({ target: el }) =>
   el.style.setProperty('--path', `path('M 0 0 H ${el.offsetWidth} V ${el.offsetHeight} H 0 V 0')`)));
 document.querySelectorAll('.btn').forEach(el => starPath.observe(el));
+
+// project strip: arrows step one cover; they dim at the ends
+const strip = document.getElementById('projects');
+function stripEnds() { const st = document.getElementById('projects');
+  document.querySelectorAll('.snav').forEach(b => { b.disabled = +b.dataset.dir < 0
+    ? st.scrollLeft < 4 : st.scrollLeft > st.scrollWidth - st.clientWidth - 4; }); }
+document.querySelectorAll('.snav').forEach(b => b.addEventListener('click', () => {
+  const card = strip.querySelector('.pcard'); strip.scrollBy({ left: +b.dataset.dir * (card.offsetWidth + parseFloat(getComputedStyle(strip).columnGap)) });
+}));
+strip.addEventListener('scroll', stripEnds, { passive: true }); addEventListener('resize', stripEnds);
 
 // interactions bound once (glow + magnetic buttons are on static markup)
 function initInteractions() {
