@@ -465,12 +465,14 @@ const GAL_LOOK = galCentre.clone().addScaledVector(toSun, 260).toArray();
 // hero); on portrait screens there is no side, so it stays centred behind the text.
 const heroShift = () => { const tanH = Math.tan(27.5 * DEG) * cam.aspect;
   return cam.aspect < 1.1 ? 0 : 41 * 0.45 * tanH; };
+const ABOUT_X = 0.66, ABOUT_Y = -72;  // ponytail: tuned by eye at 16:9-21:9
 function keyframes(t) {
   const sat = byName.Saturn.holder.position, a = t * 0.04;
   const around = (d, h) => v(sat.x + Math.cos(a + 0.6) * d, sat.y + h, sat.z + Math.sin(a + 0.6) * d);
   return [
     { pos: v(0, 14, 40), look: v(-heroShift(), cam.aspect < 1.1 ? 18 : 2, 0), dim: 1 },  // 1 Hero: whole system, large, right of the name
-    { pos: v(0, 24, 50), look: v(0, 0, 0), dim: 1 },              // 2 About: whole system in view
+    // 2 About: system small in the top-left corner, clear of the text column and the portrait (phones: centred)
+    { pos: v(0, 30, 95), look: cam.aspect < 1.1 ? v(0, 0, 0) : v(ABOUT_X * 100 * Math.tan(27.5 * DEG) * cam.aspect, ABOUT_Y, 0), dim: 1 },
     { pos: v(0, 30, 95), look: v(cam.aspect < 1.1 ? 0 : heroShift() * 2.3, cam.aspect < 1.1 ? -40 : 4, 0), dim: 1 }, // 3 Work: system small, behind the card column; open sky for the project constellation
     { pos: around(6.5, 2.2), look: v(sat.x, sat.y, sat.z), dim: 1 }, // 4 Awards: around Saturn
     { pos: v(-26, 34, 46), look: v(0, 0, 0), dim: 0.6 },          // 5 Stack: pulled back, dimmed
