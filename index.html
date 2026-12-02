@@ -365,6 +365,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .contact-card{padding:calc(var(--u)*6) calc(var(--u)*5)}
 @media (max-width:600px){.contact-card{padding:calc(var(--u)*3) calc(var(--u)*2.5)}}
 .contact__body{grid-column:span 6;text-shadow:0 1px 12px rgba(3,0,20,.95)}
+.contact__title{text-shadow:none}
 @media (max-width:900px){.contact__body{grid-column:1/-1}}
 .contact__title{font-size:clamp(34px,5.4vw,64px);font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:calc(var(--u)*2) 0 calc(var(--u)*3);max-width:14ch}
 .contact__sub{font-size:var(--t-base);line-height:1.7;color:#d0d0de;margin:0 0 calc(var(--u)*4);max-width:52ch}
@@ -400,6 +401,14 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
     padding-bottom:calc(var(--u)*2);scroll-margin-top:calc(68px - max(38vh,calc(var(--u)*12)))}
   .head{gap:var(--u);margin-bottom:calc(var(--u)*2.5)}
   .head h2{font-size:clamp(28px,5.2vh,56px)}
+  /* contact is the last screen: it and the footer below it fit the final viewport together */
+  .contact{min-height:calc(max(38vh,calc(var(--u)*12)) + 100vh - 68px - 96px);padding-bottom:0}
+  .contact-card{padding:0 calc(var(--u)*5)}
+  .contact__title{max-width:none;font-size:clamp(34px,min(4.6vw,8.5vh),60px);margin:12px 0 16px}
+  .contact__sub{margin-bottom:calc(var(--u)*3)}
+  .contact__list{margin-top:calc(var(--u)*3)}
+  .contact__list>div{padding:8px 0}
+  .foot{padding:16px 0}
   /* about: text left, portrait right, contacts as one row */
   .about-grid{align-items:stretch}
   .about-side{grid-column:9 / -1;grid-row:1}
@@ -558,7 +567,6 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
           <div><dt data-t="lblPhone"></dt><dd><a href="tel:+84978618337" data-t="phone"></a></dd></div>
           <div><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/hiepnm2003" target="_blank" rel="noopener" data-t="linkedin"></a></dd></div>
           <div><dt>GitHub</dt><dd><a href="https://github.com/TolaHiep" target="_blank" rel="noopener">github.com/TolaHiep</a></dd></div>
-          <div><dt data-t="lblPlace"></dt><dd data-t="location"></dd></div>
         </dl>
       </div>
     </div>
