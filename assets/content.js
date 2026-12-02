@@ -183,7 +183,7 @@ const CONTENT = {
     navWork:'Work',
     navStack:'Tech stack', navContact:'Contact',
     heroKicker:'Full-stack AI Engineer · LLM & Agents',
-    tagline:'I build web products that run in production for real businesses, mostly business automation and LLMs and AI agents built into everyday workflows.',
+    tagline:'I build production web products for businesses — mostly workflow automation and bringing LLMs and AI agents into daily operations.',
     heroKeys:'Full-stack web · Backend/API · OCR & automation · AI/LLM & agents',
     location:'Hoang Mai, Hanoi', lblPhone:'Phone', lblPlace:'Based in',
     email:'Hiep.work@outlook.com',
