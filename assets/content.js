@@ -18,6 +18,33 @@ const AWARD = {
        items:['Third Prize', 'Vietnam AI Stars Award', 'AI Singapore Award']}
 };
 
+/* Tech-stack logos: Simple Icons (CC0, simpleicons.org), self-hosted in assets/icons/.
+   Key = the exact item text in CONTENT[lang].stack (same in both languages).
+   Value = [file, colour]: brand colour, except near-black marks (Next.js, MariaDB, SQLite)
+   which are lightened so they read on the dark background. Items without a real logo
+   stay text chips. */
+const ICON = {
+  'Claude / Claude Code': ['claude', '#D97757'],
+  'Gemini': ['googlegemini', '#8E75B2'],
+  'TypeScript': ['typescript', '#3178C6'],
+  'React': ['react', '#61DAFB'],
+  'Next.js': ['nextdotjs', '#FFFFFF'],
+  'Svelte': ['svelte', '#FF3E00'],
+  'Tauri 2 (desktop)': ['tauri', '#24C8D8'],
+  'Python': ['python', '#4B8BBE'],
+  'FastAPI': ['fastapi', '#05A396'],
+  'PostgreSQL': ['postgresql', '#5A86E8'],
+  'MariaDB': ['mariadb', '#C49A6C'],
+  'SQLite': ['sqlite', '#4FA3D9'],
+  'Supabase': ['supabase', '#3FCF8E'],
+  'Redis': ['redis', '#FF4438'],
+  'MinIO': ['minio', '#E0435F'],
+  'Docker': ['docker', '#2496ED'],
+  'Nginx': ['nginx', '#22B14C'],
+  'CI/CD (GitHub Actions)': ['githubactions', '#2088FF'],
+  'Testing (pytest / UAT)': ['pytest', '#0A9EDC'],
+};
+
 const CONTENT = {
   vi: {
     name:'Nguyễn Mạnh Hiệp',
