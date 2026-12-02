@@ -480,7 +480,24 @@ const readPads = () => { pads = els.map(el => { const cs = getComputedStyle(el);
 function readJourney() {
   const spans = els.map((el, i) => { const b = el.getBoundingClientRect();
     return { start: b.top + pads[i][0], end: Math.max(b.top + pads[i][0] + 1, b.bottom - pads[i][1]) }; });
+  rememberAnchor();
   return journeyAt(spans, innerHeight / 2);  // viewport-relative: no scrollY read before layout
+}
+// Section heights follow the viewport height (vh), so a window resize, DevTools, a download bar or an
+// infobar reflows the whole page under a fixed scrollY and the camera would fly elsewhere on its own.
+// Keep the viewport centre at the same fraction of the section it was in.
+let anchorEl = null, anchorFrac = 0, anchorH = 0;
+function rememberAnchor() {
+  const mid = innerHeight / 2;
+  for (const el of els) { const b = el.getBoundingClientRect();
+    if (b.top <= mid && b.bottom > mid) { anchorEl = el; anchorFrac = (mid - b.top) / b.height; anchorH = b.height; return; } }
+}
+function restoreAnchor() {
+  if (!anchorEl) return;
+  const b = anchorEl.getBoundingClientRect();
+  if (Math.abs(b.height - anchorH) < 1) return;   // phones: the URL bar changes innerHeight, not 100vh: leave it
+  scrollTo({ top: scrollY + b.top + anchorFrac * b.height - innerHeight / 2, behavior: 'instant' });
+  rememberAnchor();
 }
 const mouse = { x: 0, y: 0 };
 if (matchMedia('(pointer: fine)').matches && !REDUCE)
@@ -492,6 +509,7 @@ if (matchMedia('(pointer: fine)').matches && !REDUCE)
 let cw = 0, ch = 0;
 function resize() {
   readPads();
+  if (!REDUCE) restoreAnchor();
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h || (w === cw && h === ch)) return;
   cw = w; ch = h;
