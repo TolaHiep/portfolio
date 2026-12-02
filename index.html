@@ -192,6 +192,7 @@ html.no-space #space{display:none}
 #projects{display:flex;gap:clamp(16px,2vw,32px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
   padding:8px max(24px,calc(50vw - 620px)) 18px;scroll-padding:0 max(24px,calc(50vw - 620px));
   scrollbar-width:thin;scrollbar-color:rgba(112,66,248,.6) transparent;overscroll-behavior-x:contain}
+#projects.is-pinned{scroll-snap-type:none;scroll-behavior:auto;overflow-x:hidden}
 #projects::-webkit-scrollbar{height:6px}#projects::-webkit-scrollbar-thumb{background:rgba(112,66,248,.6);border-radius:9px}
 #projects > .pcard{flex:0 0 clamp(270px,34vw,560px);scroll-snap-align:start}
 @media (max-width:600px){#projects > .pcard{flex-basis:84vw}}
@@ -607,7 +608,7 @@ document.addEventListener('click', e => {
 const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches && !/motion=full/.test(location.search);
 const FINE = window.matchMedia('(pointer: fine)').matches;
 const hasGSAP = typeof gsap !== 'undefined';
-let heroPlayed = false, typeGen = 0, motionTriggers = [];
+let heroPlayed = false, typeGen = 0, motionTriggers = [], stripTween = null;
 
 if (hasGSAP && !REDUCE) gsap.registerPlugin(ScrollTrigger);
 
@@ -653,7 +654,9 @@ function stripEnds() { const st = document.getElementById('projects');
   document.querySelectorAll('.snav').forEach(b => { b.disabled = +b.dataset.dir < 0
     ? st.scrollLeft < 4 : st.scrollLeft > st.scrollWidth - st.clientWidth - 4; }); }
 document.querySelectorAll('.snav').forEach(b => b.addEventListener('click', () => {
-  const card = strip.querySelector('.pcard'); strip.scrollBy({ left: +b.dataset.dir * (card.offsetWidth + parseFloat(getComputedStyle(strip).columnGap)) });
+  const card = strip.querySelector('.pcard'), step = +b.dataset.dir * (card.offsetWidth + parseFloat(getComputedStyle(strip).columnGap));
+  // pinned: the page's scroll drives the strip 1:1, so step the page instead
+  if (strip.classList.contains('is-pinned')) scrollBy({ top: step, behavior: 'smooth' }); else strip.scrollBy({ left: step });
 }));
 strip.addEventListener('scroll', stripEnds, { passive: true }); addEventListener('resize', stripEnds);
 
@@ -681,6 +684,7 @@ function initMotion() {
   if (!hasGSAP || REDUCE) return;
   motionTriggers.forEach(t => t.kill());
   motionTriggers = [];
+  if (stripTween) { stripTween.scrollTrigger.kill(true); stripTween.kill(); stripTween = null; }
 
   // scroll reveal - replays each time an element enters (onLeaveBack re-hides)
   // Mẫu 1 feel: cards slide in from their side, heads rise
@@ -692,6 +696,20 @@ function initMotion() {
     onEnter: b => gsap.to(b, { autoAlpha: 1, x: 0, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', overwrite: true }),
     onLeaveBack: b => b.forEach(el => gsap.set(el, { ...from(el), overwrite: true }))
   }));
+
+  // desktop: scrolling down slides the project strip sideways while Work stays pinned (no dragging needed);
+  // touch screens swipe the strip natively
+  if (matchMedia('(min-width:1101px) and (pointer:fine)').matches) {
+    const work = document.getElementById('work'), st = document.getElementById('projects');
+    const lead = () => parseFloat(getComputedStyle(work).paddingTop) - 68;  // where a nav jump lands (see scroll-margin-top)
+    const run = () => st.scrollWidth - st.clientWidth;
+    if (run() > 0) {
+      st.classList.add('is-pinned');
+      stripTween = gsap.fromTo(st, { scrollLeft: 0 }, { scrollLeft: run, ease: 'none', scrollTrigger: {
+        trigger: work, pin: true, start: () => `top+=${lead()} top`, end: () => `+=${run()}`,
+        scrub: 0.5, invalidateOnRefresh: true } });
+    }
+  }
 
   ScrollTrigger.refresh();
 }
