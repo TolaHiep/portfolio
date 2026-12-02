@@ -149,7 +149,7 @@ const starGroup = new THREE.Group(); starGroup.rotation.z = Math.PI / 4; starSce
 // Milky Way: the band of our own galaxy seen from inside it. A tilted great circle of dense faint
 // stars around the star camera, brightest toward the galactic centre, with soft purple/blue/gold
 // dust on top. Point sizes are CSS px: three already multiplies by the pixel ratio. It turns about its own axis very slowly, so it drifts along itself.
-const milky = new THREE.Group(); milky.position.copy(starCam.position); milky.rotation.set(-0.42, -0.62, 0.5);
+const milky = new THREE.Group(); milky.position.copy(starCam.position); milky.rotation.set(0.05, -0.45, 0.75);
 starScene.add(milky);
 const milkyLayers = [];
 {
@@ -165,11 +165,11 @@ const milkyLayers = [];
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const pts = new THREE.Points(g, new THREE.PointsMaterial({ size, sizeAttenuation: false, map, vertexColors: true,
       transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
-    milky.add(pts); milkyLayers.push(pts);
+    pts.material.userData.full = opacity; milky.add(pts); milkyLayers.push(pts);
   };
   // thickness grows toward the centre: the bulge
   const lat = (L, w) => gauss() * w * (1 + 1.6 * Math.exp(-L * L / 0.35));
-  const starsN = LITE ? 9000 : 22000;
+  const starsN = LITE ? 12000 : 32000;
   layer(starsN, () => { const L = lon(); return [L, lat(L, 0.12)]; },
     (c, L) => { const k = 0.25 + r() ** 2 * 0.75; c.copy(white).lerp(r() < 0.5 ? warm : cool, r() * 0.7).multiplyScalar(k); },
     1.5, 0.95, null);
@@ -182,14 +182,76 @@ const milkyLayers = [];
     170, 0.075, dust);
   layer(LITE ? 70 : 150, () => { const L = gauss() * 0.6; return [L, lat(L, 0.06)]; },
     c => c.copy(warm).lerp(white, r() * 0.5), 95, 0.08, dust);
+  // the Great Rift: dark dust drawn over the bright band (normal blending, so it darkens)
+  layer(LITE ? 90 : 200, () => { const L = gauss() * 0.9; return [L, 0.012 + gauss() * 0.022]; },
+    c => c.setRGB(0.012, 0.004, 0.03), 70, 0.42, dust);
+  const rift = milkyLayers[milkyLayers.length - 1];
+  rift.material.blending = THREE.NormalBlending; rift.renderOrder = 5;
 }
 
 /* ── pass 2: journey scene (everything Sun-relative) ──────────── */
 const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 4000);
+const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 9000);
 scene.add(new THREE.AmbientLight(0x8899ff, 0.45));
 const sunLight = new THREE.PointLight(0xfff1d6, 3.2, 0, 0); scene.add(sunLight);
 const dot = softDot();
+
+// The galaxy we live in, seen from outside. The Sun (world origin) sits in its disk 55% of the way out,
+// so flying out at Contact shows the whole spiral with our system as one star in it. Hidden while the
+// camera is inside the system: from in there it is the Milky Way band of the star pass instead.
+const GAL_R = 1400;
+const galaxy = new THREE.Group();
+galaxy.rotation.set(0.95, 0.35, 0.25);
+galaxy.position.set(GAL_R * 0.55, 0, 0).applyEuler(galaxy.rotation).negate();
+const galaxyMats = [];
+{
+  const r = rng(3), gauss = () => (r() + r() + r() + r() - 2) / 1.15;
+  const arms = 4, pitch = Math.tan(18 * DEG);
+  const armAngle = (rad, k) => k / arms * Math.PI * 2 + Math.log(Math.max(rad, 40) / 40) / pitch;
+  const gold = hex('#ffd59a'), blue = hex('#a9c6ff'), white = hex('#ffffff'), pink = hex('#ff7ab6'), old = hex('#ffe6c4');
+  const add = (n, place, size, opacity, blending = THREE.AdditiveBlending, order = 1) => {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c = new THREE.Color();
+    for (let i = 0; i < n; i++) { place(pos, col, i, c); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const m = new THREE.PointsMaterial({ size, map: dot, vertexColors: true, transparent: true, opacity, depthWrite: false, blending });
+    m.userData.full = opacity; galaxyMats.push(m);
+    const p = new THREE.Points(g, m); p.renderOrder = order; galaxy.add(p);
+  };
+  // a point in the disk: bulge, arm or smooth disk
+  const place = (armFrac, bulgeFrac) => (pos, col, i, c) => {
+    const u = r(); let x, y, z, rad;
+    if (u < bulgeFrac) {
+      rad = Math.abs(gauss()) * GAL_R * 0.11; const a = r() * Math.PI * 2;
+      x = Math.cos(a) * rad; z = Math.sin(a) * rad; y = gauss() * GAL_R * 0.05;
+      c.copy(gold).lerp(white, r() * 0.3);
+    } else {
+      rad = Math.min(GAL_R, -GAL_R * 0.3 * Math.log(1 - r() * 0.97) + GAL_R * 0.05);
+      const inArm = u < bulgeFrac + armFrac;
+      const a = inArm ? armAngle(rad, (r() * arms) | 0) + gauss() * 0.3 : r() * Math.PI * 2;
+      x = Math.cos(a) * rad; z = Math.sin(a) * rad; y = gauss() * GAL_R * 0.012;
+      const t = rad / GAL_R;
+      if (inArm) c.copy(r() < 0.04 ? pink : blue).lerp(white, r() * 0.6);
+      else c.copy(old).lerp(gold, Math.max(0, 0.4 - t));
+      c.multiplyScalar(0.55 + (1 - t) * 0.45);
+    }
+    pos.set([x, y, z], i * 3); col.set([c.r, c.g, c.b], i * 3);
+  };
+  add(LITE ? 18000 : 50000, place(0.62, 0.12), 7, 0.9);
+  add(LITE ? 600 : 1500, place(0.8, 0.12), 130, 0.09);                   // nebular glow along the arms
+  add(LITE ? 300 : 700, (pos, col, i, c) => {                           // dust lanes on the inner edge of the arms
+    const rad = GAL_R * (0.15 + 0.75 * r()), a = armAngle(rad, (r() * arms) | 0) - 0.12 + gauss() * 0.05;
+    pos.set([Math.cos(a) * rad, gauss() * 6, Math.sin(a) * rad], i * 3); c.setRGB(0.02, 0.008, 0.04); col.set([c.r, c.g, c.b], i * 3);
+  }, 60, 0.35, THREE.NormalBlending, 3);
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: '#ffdca8', transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  core.scale.setScalar(GAL_R * 0.55); core.material.userData.full = 0.45; galaxyMats.push(core.material);
+  galaxy.add(core);
+}
+scene.add(galaxy);
+const galaxyCentre = galaxy.position.clone();
+const galaxyUp = new THREE.Vector3(0, 1, 0).applyEuler(galaxy.rotation);
+const toSun = galaxyCentre.clone().negate().normalize();
 
 // Sun
 const sunMat = LITE
@@ -293,6 +355,9 @@ const byName = Object.fromEntries(bodies.map(b => [b.p.name, b]));
 
 /* ── camera keyframes (Sun-relative) ─────────────────────────── */
 const v = (x, y, z) => [x, y, z];
+// Contact: above the disk on the Sun's side, looking at the centre, so the spiral fills the view
+const GAL_VIEW = galaxyCentre.clone().addScaledVector(galaxyUp, 1750).addScaledVector(toSun, 1150).toArray();
+const GAL_LOOK = galaxyCentre.clone().addScaledVector(toSun, 180).toArray();
 // Hero: aim left of the Sun so it sits ~45% right of centre on wide screens (the empty side of the
 // hero); on portrait screens there is no side, so it stays centred behind the text.
 const heroShift = () => { const tanH = Math.tan(27.5 * DEG) * cam.aspect;
@@ -306,7 +371,7 @@ function keyframes(t) {
     { pos: v(15, 3.2, 17), look: v(-4, 0, -6), dim: 1 },          // 3 Work: low over the orbital plane
     { pos: around(6.5, 2.2), look: v(sat.x, sat.y, sat.z), dim: 1 }, // 4 Awards: around Saturn
     { pos: v(-26, 34, 46), look: v(0, 0, 0), dim: 0.6 },          // 5 Stack: pulled back, dimmed
-    { pos: v(0, 70, 560), look: v(0, 0, 0), dim: 0.65 },           // 6 Contact: system shrinks to a star
+    { pos: GAL_VIEW, look: GAL_LOOK, dim: 1 },                      // 6 Contact: out of the galaxy, the Sun one star in it
   ];
 }
 
@@ -369,8 +434,8 @@ function updateBodies(dt) {
 
 function frame(dt) {
   t += dt;
-  starGroup.rotation.x -= dt / 10; starGroup.rotation.y -= dt / 15;
-  milky.rotateY(dt * 0.0035); belt.rotation.y += dt * 0.01;
+  starGroup.rotation.x -= dt / 30; starGroup.rotation.y -= dt / 45;
+  milky.rotateY(dt * 0.0035); galaxy.rotateY(dt * 0.004); belt.rotation.y += dt * 0.01;
   if (sunMat.uniforms) sunMat.uniforms.t.value = t;
   sun.rotation.y += dt * 0.05;
   updateBodies(dt);
@@ -379,14 +444,21 @@ function frame(dt) {
   if (isJump(prevJ, j)) snapped = false;   // reload restore, anchor link, Home/End: cut, don't fly
   prevJ = j;
   const k = interpKeyframes(keyframes(t), i, f);
-  // reading: while a section's content is on screen, darken the scene 25% (not the Hero)
-  const reading = j.reading && i > 0 ? 0.75 : 1;
+  // reading: while a section's content is on screen, darken the scene 25% (not Hero or Contact)
+  const reading = j.reading && i > 0 && i < SECTIONS.length - 1 ? 0.75 : 1;
   const ease = snapped ? 1 - Math.pow(0.94, dt * 60) : 1;
   tmpV.set(k.pos[0] + mouse.x * 2, k.pos[1] - mouse.y * 2, k.pos[2]);
   camPos.lerp(tmpV, ease); camLook.lerp(tmpV.set(...k.look), ease);
   if (!snapped) { camPos.set(k.pos[0], k.pos[1], k.pos[2]); camLook.set(...k.look); snapped = true; }
   cam.position.copy(camPos); cam.lookAt(camLook);
-  glint.material.opacity = Math.min(1, Math.max(0, (camPos.length() - 120) / 200));
+  const d = camPos.length();
+  glint.material.opacity = Math.min(1, Math.max(0, (d - 120) / 200));
+  const fov = Math.min(75, Math.max(32, 28 + d * 0.55));
+  if (Math.abs(starCam.fov - fov) > 0.05) { starCam.fov = fov; starCam.updateProjectionMatrix(); }
+  const out = Math.min(1, Math.max(0, (d - 350) / 1300));   // 0 inside the system, 1 out of the galaxy
+  for (const m of milkyLayers) m.visible = out < 0.99, m.material.opacity = m.material.userData.full * (1 - out);
+  galaxy.visible = out > 0.01;
+  if (galaxy.visible) for (const m of galaxyMats) m.opacity = m.userData.full * out;
   dim += (k.dim * reading - dim) * (1 - Math.pow(0.95, dt * 60));
   canvas.style.opacity = dim.toFixed(3);
 
@@ -418,3 +490,4 @@ requestAnimationFrame(() => idle(drainTextures));
   raf = requestAnimationFrame(loop);
 }
 document.documentElement.classList.add('space-on');
+
