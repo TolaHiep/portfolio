@@ -415,7 +415,7 @@ section{scroll-margin-top:72px}
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script>
 /* Every number here has a source in a repository:
-   - products: SmartSale, SenAI, Notarex (E25_OCR), ASC Farm, LexiPet, Ely Finance
+   - products: SmartSale, Nutricos (OGF_KT sao kê, DB_MKT dashboard; only the ~3 h/day saving is shown, owner 2026-12-02), SenAI, Notarex (E25_OCR), ASC Farm, LexiPet, Ely Finance
    - 3 awards: Giải Ba Chung cuộc, Vietnam AI Stars, AI Singapore (app.senai.online)
    - test counts are deliberately not shown (owner, 2026-11-16): describe how testing works, keep only performance and usage numbers
    TODO(Hiep): chưa có metric nghiệp vụ (số hồ sơ xử lý, thời gian nhập liệu tiết kiệm được,
@@ -472,6 +472,28 @@ const CONTENT = {
        stack:['Node.js','Express','PostgreSQL + pgvector','Redis','Socket.IO','Docker Compose','zca-js','AI gateway (Gemini, OpenAI, Groq…)','RAG','AI agent (tool calling)','Meta Graph API','SIP qua WebRTC'],
        demo:'https://smartsale.top', github:null},
 
+      {id:'nutricos-saoke', name:'Sao kê quảng cáo tự động', year:'2026',
+       tagline:'Tự điền chi phí quảng cáo Meta hằng ngày vào file sao kê của kế toán, đối soát rồi đẩy lên POS, cho một nhóm thương hiệu thương mại điện tử (Nutricos).',
+       problem:'Mỗi ngày kế toán phải lọc chi phí của hàng trăm chiến dịch Meta trên hàng chục tài khoản quảng cáo, chép tay vào từng tab sản phẩm của nhiều file sao kê, rồi so với file của bên cho thuê tài khoản và nhập lại lên POS. Làm tay dễ ghi trùng, nhầm tài khoản hoặc thiếu số.',
+       built:'Tôi làm một app Windows (giao diện WinForms gọi lõi Node.js) và một bảng điều khiển ngay trên Google Sheets, chạy bằng tài khoản của phòng kế toán. Hệ thống lấy chi phí từ Meta Marketing API, đọc tên chiến dịch ra thương hiệu, sản phẩm, mã marketer và thị trường, rồi điền vào đúng tab, đúng dòng trong file sao kê. Dòng nào chưa chắc vẫn được điền nhưng tô vàng kèm lý do để kế toán xem.',
+       more:'Chuỗi việc gồm: điền, đối chiếu với Meta, đối soát với file của bên cho thuê tài khoản, lập danh sách up POS kiểm bằng tổng kết quả kinh doanh, rồi đẩy chi phí từng marketer lên Pancake POS. Mỗi marketer mỗi ngày chỉ up một lần nên không bị trùng. Kế toán sửa dòng vàng trên file thì hệ thống ghi nhớ cách sửa và lần sau tự điền đúng. Bản đầu chạy trong Apps Script nhưng bị Google chặn vì gọi Meta quá nhiều, nên tôi cho app trên máy chạy chính đoạn mã đó trong Node.js, thay các dịch vụ Apps Script bằng Sheets API và gom lượt đọc để không vượt hạn mức. Đầu tháng, một nút tạo bộ file tháng mới từ file tháng trước.',
+       flowLbl:'Luồng dữ liệu',
+       flow:['Meta Marketing API','đọc tên chiến dịch','file sao kê (Google Sheets)','đối chiếu & đối soát','Pancake POS'],
+       role:['Khảo sát quy trình kế toán','Thiết kế luật nghiệp vụ','Node.js & Apps Script','App Windows','Tích hợp Meta, Sheets, POS','Tài liệu & bàn giao'],
+       result:'Kế toán chỉ bấm Điền rồi duyệt các dòng tô vàng: tiết kiệm khoảng 3 giờ điền tay mỗi ngày, và điền lại được nhiều ngày cũ trong một lần chạy. Hệ thống chạy trên tài khoản kế toán, kèm hướng dẫn sử dụng, báo cáo sản phẩm và tài liệu kỹ thuật để người khác tiếp quản.',
+       stack:['Node.js','Google Apps Script','Google Sheets API','Meta Marketing API','Pancake POS API','Google OAuth','C# WinForms'],
+       demo:null, github:null},
+      {id:'nutricos-dashboard', name:'Dashboard hiệu quả marketing', year:'2026',
+       tagline:'Theo dõi chi phí quảng cáo so với doanh số theo công ty, marketer và chiến dịch, có cảnh báo khi tỷ lệ vượt ngưỡng (Nutricos).',
+       problem:'Quản lý muốn biết chi phí quảng cáo đang chiếm bao nhiêu phần doanh số của từng marketer ngay trong ngày, nhưng chi phí chỉ có trên POS sau khi kế toán nhập.',
+       built:'Một web nội bộ viết bằng Node.js thuần và SQLite, không cài thêm gói nào. Doanh số lấy từ API của Pancake POS, chi phí lấy thẳng từ Meta, rồi xếp về từng marketer bằng chính engine luật của hệ thống sao kê. Đi từ công ty xuống marketer rồi chiến dịch, dashboard tính tỷ lệ chi phí trên doanh số, so với kỳ trước và đưa mục vượt ngưỡng lên đầu danh sách cần chú ý.',
+       more:'Có bốn vai: quản trị, giám đốc, leader và marketer. Mọi truy vấn đi qua một hàm phân quyền nên mỗi người chỉ thấy số trong phạm vi của mình. Trên điện thoại, dashboard cài được như app (PWA); service worker chỉ giữ khung trang, không lưu số liệu. Giao diện được làm trước dưới dạng mock để giám đốc góp ý rồi mới dựng bản thật. Khi Meta lỗi tạm ở vài tài khoản, hệ thống gọi lại từng tài khoản và chưa đánh dấu ngày đó là đủ cho tới khi lấy được hết.',
+       flowLbl:'Luồng dữ liệu',
+       flow:['Pancake POS (doanh số)','Meta Marketing API (chi phí)','xếp theo marketer','SQLite','tỷ lệ CP/DS + cảnh báo'],
+       role:['Lấy yêu cầu từ quản lý','Thiết kế giao diện','Backend Node.js','Phân quyền','Tích hợp POS & Meta','PWA'],
+       result:'Quản lý xem được chi phí so với doanh số theo từng marketer mà không phải chờ kế toán nhập POS. Bản chạy thử đã ghép chi phí Meta với doanh số POS của ba công ty, tên marketer khớp với POS; hệ thống đang chờ chọn máy chủ để đưa vào dùng chính thức.',
+       stack:['Node.js','SQLite','Pancake POS API','Meta Marketing API','PWA','RBAC'],
+       demo:null, github:null},
       {id:'senai', name:'SenAI', year:'2026',
        tagline:'Phiên dịch cuộc họp đa ngôn ngữ theo thời gian thực (mặc định tiếng Việt và tiếng Anh), chạy được on-premise cho tổ chức cần giữ dữ liệu nội bộ hoặc qua API thương mại.',
        problem:'Họp song ngữ thì cả phòng phải chờ phiên dịch viên, và biên bản thường được tổng hợp tay sau đó. Nhiều tổ chức còn không được phép đưa nội dung họp lên cloud, nên hệ thống phải chạy được trên hạ tầng của chính họ.',
@@ -583,6 +605,28 @@ const CONTENT = {
        stack:['Node.js','Express','PostgreSQL + pgvector','Redis','Socket.IO','Docker Compose','zca-js','AI gateway (Gemini, OpenAI, Groq…)','RAG','AI agent (tool calling)','Meta Graph API','SIP over WebRTC'],
        demo:'https://smartsale.top', github:null},
 
+      {id:'nutricos-saoke', name:'Automated ad spend statements', year:'2026',
+       tagline:'Fills daily Meta ad spend into the accountants\' statement files, reconciles it and pushes it to the POS, for a group of e-commerce brands (Nutricos).',
+       problem:'Every day the accountants filtered the spend of hundreds of Meta campaigns across dozens of ad accounts, copied it by hand into the product tabs of several statement files, checked it against the files from ad-account partners and typed it into the POS again. Doing this by hand led to duplicate entries, swapped accounts and missing amounts.',
+       built:'I built a Windows app (a WinForms window over a Node.js core) and a control panel inside Google Sheets, both running under the accounting team\'s account. The system pulls spend from the Meta Marketing API, reads each campaign name into brand, product, marketer code and market, and writes it into the right tab and row of the statement file. Rows it is unsure about are still filled, but highlighted in yellow with a reason for the accountant to check.',
+       more:'The chain is: fill, compare with Meta, reconcile with the partners\' account files, build the POS upload list and check it against the P&L total, then push each marketer\'s cost to Pancake POS. Each marketer is uploaded once per day, so nothing is posted twice. When an accountant fixes a yellow row in the file, the system remembers the fix and fills it correctly next time. The first version ran in Apps Script, but Google throttled it for calling Meta too often, so the desktop app runs that same code in Node.js, swapping the Apps Script services for the Sheets API and batching reads to stay within quota. At the start of each month, one button builds the new month\'s files from the previous ones.',
+       flowLbl:'Data flow',
+       flow:['Meta Marketing API','campaign name parsing','statement files (Google Sheets)','checks & reconciliation','Pancake POS'],
+       role:['Accounting process review','Business rule design','Node.js & Apps Script','Windows app','Meta, Sheets and POS integration','Docs & handover'],
+       result:'Accountants press Fill and review the yellow rows. That saves about 3 hours of manual entry a day, and several past days can be refilled in one run. It runs under the accounting account, with a user guide, a product report and technical docs so someone else can take it over.',
+       stack:['Node.js','Google Apps Script','Google Sheets API','Meta Marketing API','Pancake POS API','Google OAuth','C# WinForms'],
+       demo:null, github:null},
+      {id:'nutricos-dashboard', name:'Marketing performance dashboard', year:'2026',
+       tagline:'Tracks ad spend against sales by company, marketer and campaign, with alerts when the ratio crosses a threshold (Nutricos).',
+       problem:'Managers wanted to see, the same day, how much of each marketer\'s sales went to ads, but the cost only reached the POS after the accountants entered it.',
+       built:'An internal web app in plain Node.js and SQLite, with no extra packages. Sales come from the Pancake POS API and spend comes straight from Meta, then both are matched to marketers by the same rule engine the statement system uses. Drilling from company to marketer to campaign, the dashboard computes ad cost as a share of sales, compares it with the previous period and puts anything over the threshold at the top of the watch list.',
+       more:'There are four roles: admin, director, team leader and marketer. Every query goes through one permission function, so each person only sees numbers within their scope. On phones the dashboard installs as an app (PWA); the service worker caches only the page shell, never the numbers. The interface was built first as a mock for the director to comment on, and only then as the real app. When Meta fails for a few accounts, the system retries them one by one and does not mark the day complete until every account is in.',
+       flowLbl:'Data flow',
+       flow:['Pancake POS (sales)','Meta Marketing API (spend)','match to marketers','SQLite','cost/sales ratio + alerts'],
+       role:['Requirements from management','UI design','Node.js backend','Access control','POS & Meta integration','PWA'],
+       result:'Managers can see spend against sales for each marketer without waiting for the accountants to update the POS. The trial run matched Meta spend to POS sales for three companies, with marketer names lining up with the POS; it is waiting on a server choice before going into daily use.',
+       stack:['Node.js','SQLite','Pancake POS API','Meta Marketing API','PWA','RBAC'],
+       demo:null, github:null},
       {id:'senai', name:'SenAI', year:'2026',
        tagline:'Real-time multilingual meeting interpreter (Vietnamese and English by default) that runs on-premise for organisations that must keep data in-house, or on commercial APIs.',
        problem:'In a bilingual meeting the whole room waits for the interpreter, and the minutes get compiled by hand afterwards. Many organisations are also not allowed to send meeting content to the cloud, so the system has to run on infrastructure they control.',
@@ -697,7 +741,7 @@ const flowLine = steps => `<div class="flow">${steps.map(s => `<span>${esc(s)}</
 
 function projectCard(p, c, i) {
   const aiBlock = p.flow
-    ? row(c.lblAi, `${flowLine(p.flow)}${p.aiNote ? `<p class="psr__txt" style="margin-top:12px">${esc(p.aiNote)}</p>` : ''}`)
+    ? row(p.flowLbl || c.lblAi, `${flowLine(p.flow)}${p.aiNote ? `<p class="psr__txt" style="margin-top:12px">${esc(p.aiNote)}</p>` : ''}`)
     : '';
   const more = `
     <details class="more">
