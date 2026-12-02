@@ -13,7 +13,7 @@ const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 const SECTIONS = ['top', 'about', 'work', 'awards', 'stack', 'contact'];
 const DEG = Math.PI / 180;
 
-// tier 0: everything · 1: no trails · 2: + DPR 1 · 3: + half galaxy. Lite starts at 1.
+// tier 0: everything · 1: no trails · 2: + DPR 1 · 3: + half the Milky Way stars. Lite starts at 1.
 let tier = LITE ? 1 : 0;
 
 let renderer;
@@ -146,42 +146,50 @@ const starGroup = new THREE.Group(); starGroup.rotation.z = Math.PI / 4; starSce
     transparent: true, depthWrite: false })));
 }
 
+// Milky Way: the band of our own galaxy seen from inside it. A tilted great circle of dense faint
+// stars around the star camera, brightest toward the galactic centre, with soft purple/blue/gold
+// dust on top. It turns about its own axis very slowly, so it drifts along itself.
+const milky = new THREE.Group(); milky.position.copy(starCam.position); milky.rotation.set(-0.42, -0.62, 0.5);
+starScene.add(milky);
+const milkyLayers = [];
+{
+  const r = rng(7), R = 3, gauss = () => (r() + r() + r() + r() - 2) / 1.15;
+  // longitude: 45% bunched around the centre (straight ahead, -z), the rest all round the sky
+  const lon = () => r() < 0.45 ? gauss() * 0.75 : (r() * 2 - 1) * Math.PI;
+  const put = (pos, i, L, B) => pos.set([Math.sin(L) * Math.cos(B) * R, Math.sin(B) * R, -Math.cos(L) * Math.cos(B) * R], i * 3);
+  const warm = hex('#ffe2b0'), cool = hex('#bcd2ff'), white = hex('#ffffff'), c = new THREE.Color();
+  const layer = (n, place, colour, size, opacity, map) => {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const [L, B] = place(); put(pos, i, L, B); colour(c, L, B); col.set([c.r, c.g, c.b], i * 3); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size, sizeAttenuation: false, map, vertexColors: true,
+      transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+    milky.add(pts); milkyLayers.push(pts);
+  };
+  // thickness grows toward the centre: the bulge
+  const lat = (L, w) => gauss() * w * (1 + 1.6 * Math.exp(-L * L / 0.35));
+  const starsN = LITE ? 9000 : 22000;
+  layer(starsN, () => { const L = lon(); return [L, lat(L, 0.12)]; },
+    (c, L) => { const k = 0.12 + r() ** 2 * 0.6; c.copy(white).lerp(r() < 0.5 ? warm : cool, r() * 0.7).multiplyScalar(k); },
+    1.2 * baseDpr, 0.8, null);
+  const dust = softDot(64);
+  const tints = [hex('#7c3aed'), hex('#a855f7'), hex('#3b82f6'), hex('#22d3ee'), hex('#f59e0b'), hex('#fbbf24')];
+  layer(LITE ? 260 : 520, () => { const L = lon(); return [L, lat(L, 0.09)]; },
+    (c, L) => { // gold toward the centre, purple/blue along the arms
+      const centre = Math.exp(-L * L / 0.3);
+      c.copy(tints[r() < centre * 0.8 ? 4 + (r() * 2 | 0) : (r() * 4 | 0)]).multiplyScalar(0.55 + r() * 0.45); },
+    170 * baseDpr, 0.035, dust);
+  layer(LITE ? 120 : 240, () => { const L = gauss() * 0.6; return [L, lat(L, 0.06)]; },
+    c => c.copy(warm).lerp(white, r() * 0.5), 90 * baseDpr, 0.035, dust);
+}
+
 /* ── pass 2: journey scene (everything Sun-relative) ──────────── */
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 4000);
 scene.add(new THREE.AmbientLight(0x8899ff, 0.45));
 const sunLight = new THREE.PointLight(0xfff1d6, 3.2, 0, 0); scene.add(sunLight);
 const dot = softDot();
-
-// distant spiral galaxy
-const galaxy = (() => {
-  const n = LITE ? 9000 : 18000, R = 420, arms = 3, r = rng(3);
-  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-  const inner = hex('#ffd9a8'), mid = hex('#a78bfa'), outer = hex('#22d3ee'), c = new THREE.Color();
-  const gauss = () => (r() + r() + r() - 1.5) / 1.5;
-  for (let i = 0; i < n; i++) {
-    let x, y, z, rad;
-    if (i % 6 === 0) { // bulge
-      rad = Math.abs(gauss()) * R * 0.16; const a = r() * Math.PI * 2;
-      x = Math.cos(a) * rad; z = Math.sin(a) * rad; y = gauss() * R * 0.05;
-    } else {
-      rad = R * (0.06 + 0.94 * r() ** 1.3);
-      const arm = (i % arms) / arms * Math.PI * 2, a = arm + rad / R * 5.5 + gauss() * 0.35;
-      const w = (12 + rad * 0.12) * gauss();
-      x = Math.cos(a) * rad + w; z = Math.sin(a) * rad + w * gauss(); y = gauss() * 6;
-    }
-    pos.set([x, y, z], i * 3);
-    const t = rad / R; c.copy(inner).lerp(mid, Math.min(1, t * 2)).lerp(outer, Math.max(0, t * 2 - 1));
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const m = new THREE.PointsMaterial({ size: 8, map: dot, vertexColors: true, transparent: true, opacity: 1,
-    depthWrite: false, blending: THREE.AdditiveBlending });
-  const pts = new THREE.Points(g, m);
-  pts.position.set(240, -110, -820); pts.rotation.set(1.05, 0, 0.35);
-  scene.add(pts); return pts;
-})();
 
 // Sun
 const sunMat = LITE
@@ -285,11 +293,15 @@ const byName = Object.fromEntries(bodies.map(b => [b.p.name, b]));
 
 /* ── camera keyframes (Sun-relative) ─────────────────────────── */
 const v = (x, y, z) => [x, y, z];
+// Hero: aim left of the Sun so it sits ~45% right of centre on wide screens (the empty side of the
+// hero); on portrait screens there is no side, so it stays centred behind the text.
+const heroShift = () => { const tanH = Math.tan(27.5 * DEG) * cam.aspect;
+  return cam.aspect < 1.1 ? 0 : 41 * 0.45 * tanH; };
 function keyframes(t) {
   const sat = byName.Saturn.holder.position, a = t * 0.04;
   const around = (d, h) => v(sat.x + Math.cos(a + 0.6) * d, sat.y + h, sat.z + Math.sin(a + 0.6) * d);
   return [
-    { pos: v(0, 40, 280), look: v(-62, -6, -60), dim: 1 },         // 1 Hero: wide, galaxy behind, Sun a point
+    { pos: v(0, 14, 40), look: v(-heroShift(), cam.aspect < 1.1 ? 18 : 2, 0), dim: 1 },  // 1 Hero: whole system, large, right of the name
     { pos: v(0, 24, 50), look: v(0, 0, 0), dim: 1 },              // 2 About: whole system in view
     { pos: v(15, 3.2, 17), look: v(-4, 0, -6), dim: 1 },          // 3 Work: low over the orbital plane
     { pos: around(6.5, 2.2), look: v(sat.x, sat.y, sat.z), dim: 1 }, // 4 Awards: around Saturn
@@ -332,7 +344,7 @@ let sampleT = 0, sampleN = 0, sampleSum = 0;
 
 function applyTier() {
   if (tier >= 2) renderer.setPixelRatio(1);
-  if (tier >= 3) galaxy.geometry.setDrawRange(0, galaxy.geometry.attributes.position.count / 2);
+  if (tier >= 3) { const g = milkyLayers[0].geometry; g.setDrawRange(0, g.attributes.position.count / 2); }
   for (const b of bodies) b.trail.visible = trailOn();
 }
 applyTier();
@@ -358,7 +370,7 @@ function updateBodies(dt) {
 function frame(dt) {
   t += dt;
   starGroup.rotation.x -= dt / 10; starGroup.rotation.y -= dt / 15;
-  galaxy.rotation.y += dt * 0.004; belt.rotation.y += dt * 0.01;
+  milky.rotateY(dt * 0.0035); belt.rotation.y += dt * 0.01;
   if (sunMat.uniforms) sunMat.uniforms.t.value = t;
   sun.rotation.y += dt * 0.05;
   updateBodies(dt);
@@ -374,9 +386,7 @@ function frame(dt) {
   camPos.lerp(tmpV, ease); camLook.lerp(tmpV.set(...k.look), ease);
   if (!snapped) { camPos.set(k.pos[0], k.pos[1], k.pos[2]); camLook.set(...k.look); snapped = true; }
   cam.position.copy(camPos); cam.lookAt(camLook);
-  // the galaxy is backdrop for the wide shots; it steps back when we fly into the system
   glint.material.opacity = Math.min(1, Math.max(0, (camPos.length() - 120) / 200));
-  galaxy.material.opacity = Math.min(1, Math.max(0.12, (camPos.length() - 40) / 220));
   dim += (k.dim * reading - dim) * (1 - Math.pow(0.95, dt * 60));
   canvas.style.opacity = dim.toFixed(3);
 
