@@ -209,11 +209,22 @@ html.no-space #space{display:none}
   animation:ring 2.4s ease-out infinite}
 @keyframes twinkle{0%,100%{opacity:1}45%{opacity:.55}55%{opacity:.85}}
 @keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
-.cmap__card{position:absolute;z-index:3;width:min(420px,34%);padding:12px 12px 14px;border-radius:16px;
-  background:rgba(3,0,20,.72);border:1px solid var(--line-strong);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  box-shadow:0 24px 60px -20px rgba(112,66,248,.7);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
+.cmap__card{position:absolute;z-index:3;width:min(420px,34%,calc(100vh - 340px));isolation:isolate;
+  transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
+.cmap__card::before{content:"";position:absolute;inset:-14% -12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(3,0,20,.7),rgba(3,0,20,.35) 65%,transparent)}
 .cmap__card.swap{opacity:0;transform:translateY(8px)}
-.cmap__card .pcard p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cmap__card .pcard__img{box-shadow:0 0 0 1px rgba(196,181,253,.18),0 20px 60px -18px rgba(112,66,248,.9)}
+.cmap__card .pcard__body{padding-top:calc(var(--u)*1.5);gap:10px}
+.pcard__no{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.14em;color:var(--accent2)}
+.pcard__no b{color:#fff;font-weight:600}
+.cmap__card .pcard h3{font-size:clamp(22px,2vw,28px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;white-space:normal}
+.cmap__card .pcard p{font-size:14.5px;line-height:1.6;-webkit-line-clamp:3}
+.pcard__tags{display:flex;flex-wrap:wrap;gap:6px}
+.pcard__tags span{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;color:#cfc7f5;
+  border:1px solid rgba(167,139,250,.3);background:rgba(112,66,248,.12)}
+.cmap__lines line.lead{stroke:rgba(196,181,253,.55);stroke-dasharray:2 4}
 .cmap__hint{text-align:center;font-family:var(--mono);font-size:var(--t-xs);color:var(--accent2);margin:0}
 @media (max-width:700px){
   .cmap{height:auto;padding-top:500px}
@@ -245,7 +256,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   font-family:var(--mono);font-size:var(--t-sm);font-weight:600;color:var(--accent);
   border-bottom:1px solid transparent;transition:border-color .2s}
 .proj__src:hover{border-color:var(--accent)}
-.psr__txt,.contact__sub{text-align:justify;hyphens:auto}
+.psr__txt,.contact__sub,.about p,.hero__sub,.pcard p{text-align:justify;text-justify:inter-word;hyphens:auto}
 
 /* ─── awards ───────────────────────────────────────────────── */
 .awards-card{padding:calc(var(--u)*4)}
@@ -362,8 +373,19 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   border:1px solid rgba(196,181,253,.9);box-shadow:0 0 12px rgba(167,139,250,.6)}
 .star-tip span{position:absolute;left:18px;top:-13px;white-space:nowrap;font-family:var(--mono);font-size:12px;color:#e9e6ff;
   padding:4px 10px;border-radius:999px;background:rgba(3,0,20,.75);border:1px solid rgba(167,139,250,.45)}
-.sky-note{margin-top:calc(var(--u)*1.5);font-family:var(--mono);font-size:var(--t-xs);color:var(--accent2);opacity:.9}
-@media (pointer:coarse){.sky-note .fine{display:none}}
+.sky-hint{font-family:var(--mono);font-size:var(--t-xs)!important;color:var(--accent2)!important;text-align:left!important}
+@media (pointer:coarse){.sky-hint{display:none}}
+.tour{position:fixed;right:20px;bottom:20px;z-index:20;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 14px;
+  border-radius:999px;border:1px solid var(--line-strong);background:rgba(3,0,20,.72);color:#fff;cursor:pointer;overflow:hidden;
+  font-size:var(--t-sm);font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px -10px rgba(112,66,248,.8);transition:border-color .2s}
+.tour:hover{border-color:var(--accent)}
+.tour__ic{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--accent)}
+.tour[aria-pressed=true] .tour__ic{width:10px;height:10px;border:0;background:var(--accent);border-radius:2px}
+.tour__bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
+.tour[aria-pressed=true] .tour__bar{animation:tourbar var(--dwell,8s) linear forwards}
+@keyframes tourbar{to{transform:scaleX(1)}}
+@media (max-width:600px){.tour{right:12px;bottom:12px}}
 .credits{position:relative;text-align:center;padding:0 24px 18px;font-family:var(--mono);font-size:11px;color:var(--faint)}
 .credits a{color:inherit;text-decoration:underline dotted}
 </style>
@@ -400,7 +422,6 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <p class="hero__role grad" data-t="barRole"></p>
       <p class="hero__sub" data-t="tagline"></p>
       <div class="hero__keys" data-t="heroKeys"></div>
-      <p class="sky-note">✦ <span data-t="skyNote"></span><span class="fine" data-t="skyHint"></span></p>
       <div class="hero__cta">
         <a class="btn btn--solid" data-magnet href="#work" data-t="ctaWork"></a>
         <a class="btn btn--line" data-magnet href="https://github.com/TolaHiep" target="_blank" rel="noopener">GitHub</a>
@@ -493,6 +514,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
     <a href="#top" data-t="barRole"></a>
   </div>
 </main>
+<button class="tour" id="tour" type="button" aria-pressed="false"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t"></span><i class="tour__bar"></i></button>
 <footer class="credits">Sky: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · Stars: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG Database v4.1</a> (CC BY-SA 4.0) · Milky Way: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
@@ -532,12 +554,15 @@ function projectCard(p, c, i) {
   const href = p.demo || p.github;
   const tag = href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : 'article';
   const go = p.demo ? `${esc(c.liveDemo)} →` : p.github ? `${esc(c.viewCode)} →` : esc(c.privateRepo);
+  const n = String(i + 1).padStart(2, '0'), of = String(c.projects.length).padStart(2, '0');
   return `
     <${tag} class="pcard">
       <div class="pcard__img"><img src="assets/covers/${esc(p.id)}.webp" alt="" width="960" height="600" loading="lazy"></div>
       <div class="pcard__body">
-        <div class="pcard__top"><h3>${esc(p.name)}</h3><span class="pcard__year">${esc(p.year)}</span></div>
+        <span class="pcard__no"><b>${n}</b> / ${of} · ${esc(p.year)}</span>
+        <h3>${esc(p.name)}</h3>
         <p>${esc(p.tagline)}</p>
+        <div class="pcard__tags">${(p.stack || []).slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div>
         <span class="pcard__go${href ? '' : ' pcard__go--off'}">${go}</span>
       </div>
     </${href ? 'a' : 'article'}>`;
@@ -547,6 +572,7 @@ function render() {
   const c = CONTENT[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = c[el.dataset.t]; });
+  const tb = document.getElementById('tour'); tb.querySelector('.tour__t').textContent = tb.getAttribute('aria-pressed') === 'true' ? c.tourStop : c.tourStart;
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.getElementById('work-count').textContent = c.countFmt(c.projects.length);
 
@@ -595,7 +621,7 @@ function render() {
     <p class="also" data-reveal><b>${esc(c.stackAlso)}</b>${words.map(i => `<span>${esc(i)}</span>`).join('')}</p>`;
 
   document.getElementById('hero-about').innerHTML =
-    c.about.map(p => `<p>${esc(p)}</p>`).join('');
+    c.about.map(p => `<p>${esc(p)}</p>`).join('') + `<p class="sky-hint">✦ ${esc(c.skyHint)}</p>`;
 
   animateName();
   typeEyebrow(c.heroKicker);
@@ -698,9 +724,16 @@ function drawLines() {
   const box = cmap.getBoundingClientRect(), pts = [...cmap.querySelectorAll('.cstar')].map(el => {
     const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
   if (!pts.length) return;
-  cmap.querySelector('.cmap__lines').innerHTML = CMAP.links.map(([a, b]) =>
-    `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" class="${a === cmapActive || b === cmapActive ? 'on' : ''}"/>`).join('');
   placeCard();
+  // a faint leader from the card's image edge to its star (desktop: the card sits in the left column)
+  let lead = '';
+  const img = cmap.querySelector('.cmap__card .pcard__img');
+  if (img && !matchMedia('(max-width:700px)').matches) {
+    const r = img.getBoundingClientRect(), [sx, sy] = pts[cmapActive];
+    lead = `<line class="lead" x1="${r.right - box.left + 6}" y1="${r.top + r.height / 2 - box.top}" x2="${sx - 12}" y2="${sy}"/>`;
+  }
+  cmap.querySelector('.cmap__lines').innerHTML = lead + CMAP.links.map(([a, b]) =>
+    `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" class="${a === cmapActive || b === cmapActive ? 'on' : ''}"/>`).join('');
 }
 function placeCard() {
   const card = cmap.querySelector('.cmap__card'), star = cmap.querySelector(`.cstar[data-i="${cmapActive}"]`);
@@ -714,7 +747,7 @@ function showProject(i, animate = true) {
   cmapActive = i;
   cmap.querySelectorAll('.cstar').forEach(el => el.setAttribute('aria-pressed', +el.dataset.i === i));
   const fill = () => { card.innerHTML = projectCard(c.projects[i], c, i); card.classList.remove('swap');
-    const img = card.querySelector('img'); if (img) { img.loading = 'eager'; img.onload = placeCard; } drawLines(); };
+    const img = card.querySelector('img'); if (img) { img.loading = 'eager'; img.onload = drawLines; } drawLines(); };
   if (!animate || REDUCE) return fill();
   card.classList.add('swap'); setTimeout(fill, 160);
 }
@@ -726,6 +759,43 @@ cmap.addEventListener('click', e => { const st = e.target.closest('.cstar'); if 
   // phones: the card sits under the map, bring it into view
   if (matchMedia('(max-width:700px)').matches) setTimeout(() => cmap.querySelector('.cmap__card').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200); });
 new ResizeObserver(drawLines).observe(cmap);
+cmap.querySelector('.cmap__card').addEventListener('transitionend', e => { if (e.propertyName === 'top') drawLines(); });
+
+// guided tour: visits every section in order and stays long enough to read it (~200 words a minute,
+// 6–16 s); in Work it opens each project star in turn. Any wheel, touch, key or the button stops it.
+const tourBtn = document.getElementById('tour');
+let tourRun = 0;   // bumped on every start/stop: a pending step of an older run sees the change and quits
+const wordsIn = el => (el.innerText || '').split(/\s+/).filter(Boolean).length;
+const readSecs = (el, min = 6, max = 16) => Math.min(max, Math.max(min, wordsIn(el) / 3.3));
+function tourWait(run, secs) {
+  tourBtn.style.setProperty('--dwell', secs + 's');
+  const bar = tourBtn.querySelector('.tour__bar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+  return new Promise(res => setTimeout(() => res(run === tourRun), secs * 1000));
+}
+async function tour() {
+  const run = ++tourRun;
+  tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStop;
+  for (const id of ['top', 'about', 'work', 'awards', 'stack', 'contact']) {
+    const el = document.getElementById(id);
+    if (id === 'top') scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' });
+    else el.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+    if (!await tourWait(run, REDUCE ? 1 : 1.6)) return;            // the flight between sections
+    if (id === 'work') {
+      for (let i = 0; i < CONTENT[lang].projects.length; i++) {
+        showProject(i);
+        if (!await tourWait(run, readSecs(cmap.querySelector('.cmap__card'), 5, 9))) return;
+      }
+    } else if (!await tourWait(run, id === 'top' ? 6 : readSecs(el))) return;
+  }
+  stopTour();
+}
+function stopTour() {
+  tourRun++;
+  tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStart;
+}
+tourBtn.addEventListener('click', () => tourBtn.getAttribute('aria-pressed') === 'true' ? stopTour() : tour());
+['wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); }, { passive: true }));
+addEventListener('keydown', e => { if (e.target !== tourBtn && tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); });
 
 // interactions bound once (glow + magnetic buttons are on static markup)
 function initInteractions() {

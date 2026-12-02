@@ -60,7 +60,7 @@ const CONTENT = {
     linkedin:'linkedin.com/in/hiepnm2003',
     ctaWork:'Xem dự án', downloadCv:'Tải CV', downloadCvEn:'CV EN', downloadCvVi:'CV VI', viewCode:'Mã nguồn', liveDemo:'Bản chạy thật',
     awardsTitle:'Thành tích', workTitle:'Dự án',
-    stackTitle:'Tôi làm việc với gì', mapHint:'✦ Mỗi ngôi sao là một dự án. Rê chuột hoặc chạm vào sao để xem.', skyNote:'Tôi mê thiên văn, nên nền trang là bầu trời thật từ dữ liệu Gaia và danh mục sao HYG. ', skyHint:'Rê chuột vào một ngôi sao sáng để xem tên.', stackSub:'Từ ý tưởng tới server, làm trọn từng phần', stackAlso:'Và', aboutTitle:'Về tôi',
+    stackTitle:'Tôi làm việc với gì', mapHint:'✦ Mỗi ngôi sao là một dự án. Rê chuột hoặc chạm vào sao để xem.', tourStart:'Tự tham quan', tourStop:'Dừng tham quan', skyHint:'Rê chuột vào một ngôi sao sáng trên nền để xem tên và khoảng cách.', stackSub:'Từ ý tưởng tới server, làm trọn từng phần', stackAlso:'Và', aboutTitle:'Về tôi',
     lblMore:'Chi tiết kỹ thuật', lblProblem:'Vấn đề', lblBuilt:'Tôi đã xây gì', lblAi:'AI nằm ở đâu trong hệ thống', lblRole:'Việc tôi làm', lblResult:'Kết quả',
     privateRepo:'Mã nguồn riêng tư',
     countFmt:n => n + ' dự án',
@@ -174,7 +174,8 @@ const CONTENT = {
     about:[
       'Tôi nhận một sản phẩm từ ý tưởng ban đầu và đưa nó tới lúc vận hành thật: phân tích yêu cầu, thiết kế kiến trúc, làm backend và frontend, triển khai lên server và theo dõi hệ thống.',
       'Tôi làm chủ yếu với Next.js, React, TypeScript ở frontend; FastAPI, Node.js ở backend; PostgreSQL, Redis cho dữ liệu; Docker, GitHub Actions cho triển khai; và gắn LLM, AI agent vào quy trình nghiệp vụ.',
-      'Tôi chú trọng để hệ thống chạy ổn định khi có người dùng thật: API rõ ràng, dữ liệu nhất quán, có dự phòng khi một phần gặp lỗi, và test tự động đủ tin cậy cho mỗi lần cập nhật.'
+      'Tôi chú trọng để hệ thống chạy ổn định khi có người dùng thật: API rõ ràng, dữ liệu nhất quán, có dự phòng khi một phần gặp lỗi, và test tự động đủ tin cậy cho mỗi lần cập nhật.',
+      'Ngoài công việc, tôi mê thiên văn học. Vì vậy nền của trang này là bầu trời thật, dựng từ dữ liệu của tàu Gaia và danh mục sao HYG.'
     ]
   },
 
@@ -192,7 +193,7 @@ const CONTENT = {
     linkedin:'linkedin.com/in/hiepnm2003',
     ctaWork:'View work', downloadCv:'Download CV', downloadCvEn:'CV EN', downloadCvVi:'CV VI', viewCode:'Source', liveDemo:'Live site',
     awardsTitle:'Achievements', workTitle:'Selected work',
-    stackTitle:'What I work with', mapHint:'✦ Each star is a project. Hover or tap a star to open it.', skyNote:'I love astronomy, so the background is the real sky, built from Gaia data and the HYG star catalogue. ', skyHint:'Hover a bright star to see its name.', stackSub:'From idea to server, end to end', stackAlso:'Also', aboutTitle:'About',
+    stackTitle:'What I work with', mapHint:'✦ Each star is a project. Hover or tap a star to open it.', tourStart:'Take the tour', tourStop:'Stop the tour', skyHint:'Hover a bright star in the background to see its name and distance.', stackSub:'From idea to server, end to end', stackAlso:'Also', aboutTitle:'About',
     lblMore:'Technical detail', lblProblem:'Problem', lblBuilt:'What I built', lblAi:'AI in the system', lblRole:'My role', lblResult:'Result',
     privateRepo:'Private repository',
     countFmt:n => n + ' projects',
@@ -306,7 +307,8 @@ const CONTENT = {
     about:[
       'I take a product from the first idea to day-to-day operation: analysing requirements, designing the architecture, building the backend and frontend, deploying to servers and monitoring the system.',
       'I work mainly with Next.js, React and TypeScript on the frontend; FastAPI and Node.js on the backend; PostgreSQL and Redis for data; Docker and GitHub Actions for deployment; and I build LLM features and AI agents into business workflows.',
-      'I focus on what keeps a system stable once real users arrive: clear APIs, consistent data, a fallback when a part fails, and automated tests reliable enough for every update.'
+      'I focus on what keeps a system stable once real users arrive: clear APIs, consistent data, a fallback when a part fails, and automated tests reliable enough for every update.',
+      'Outside work, I love astronomy. That is why the background of this page is the real sky, built from the Gaia mission\'s data and the HYG star catalogue.'
     ]
   }
 };
