@@ -175,11 +175,11 @@ html.no-space #space{display:none}
 @media (max-width:600px){#projects{grid-template-columns:1fr}}
 .pcard{display:flex;flex-direction:column;overflow:hidden;color:inherit;
   transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
-.pcard:hover,.pcard:focus-visible{transform:translateY(-6px);border-color:rgba(34,211,238,.45);
+a.pcard:hover,a.pcard:focus-visible{transform:translateY(-6px);border-color:rgba(34,211,238,.45);
   box-shadow:0 0 0 1px rgba(34,211,238,.2),0 18px 40px -12px rgba(112,66,248,.75)}
 .pcard__img{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line)}
 .pcard__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.pcard:hover .pcard__img img{transform:scale(1.06)}
+a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .pcard__body{flex:1;display:flex;flex-direction:column;gap:8px;padding:calc(var(--u)*1.75) calc(var(--u)*2) calc(var(--u)*2)}
 .pcard__top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pcard h3{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0;line-height:1.25}
@@ -271,7 +271,7 @@ html.no-space #space{display:none}
 }
 /* desktop: each section's content fills exactly one screen below the bar (Mẫu 1); the open sky sits above it.
    Negative scroll-margin lands nav jumps on the content, not on the sky. */
-@media (min-width:901px){
+@media (min-width:1101px){
   .section,.contact{min-height:calc(max(38vh,calc(var(--u)*12)) + 100vh - 68px);display:flex;flex-direction:column;justify-content:center;
     padding-bottom:calc(var(--u)*2);scroll-margin-top:calc(68px - max(38vh,calc(var(--u)*12)))}
   .head{gap:var(--u);margin-bottom:calc(var(--u)*2.5)}
@@ -304,7 +304,16 @@ html.no-space #space{display:none}
   .awards-card{padding:calc(var(--u)*3)}
   .awards__viewport{aspect-ratio:auto;height:clamp(220px,calc(100vh - 330px),460px)}
 }
-@media (min-width:901px) and (max-height:760px){.pcard p{-webkit-line-clamp:2}}
+@media (min-width:1101px){.pcard h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+  .about-card .hero__contact{padding:0}}
+@media (min-width:1101px) and (max-height:760px){.pcard p{-webkit-line-clamp:2}
+  .pcard__img{height:clamp(72px,calc(15vh - 20px),210px)}
+  .about p,.about p:first-child{font-size:14px;line-height:1.55}
+  .about-card{padding:calc(var(--u)*2.5)}
+  .awards-card{padding:calc(var(--u)*2.5)}
+  .awards__title{font-size:24px;margin:var(--u) 0 calc(var(--u)*1.5)}
+  .awards__txt .psr__txt{font-size:14px;line-height:1.5;margin-top:10px!important}}
+.about-card .hero__contact{padding-left:0;padding-right:0}
 
 </style>
 </head>
@@ -466,11 +475,11 @@ function projectCard(p, c, i) {
   const tag = href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : 'article';
   const go = p.demo ? `${esc(c.liveDemo)} →` : p.github ? `${esc(c.viewCode)} →` : esc(c.privateRepo);
   return `
-    <${tag} class="pcard glass" data-reveal data-from="${i % 4 < 2 ? 'left' : 'right'}">
-      <div class="pcard__img"><img src="assets/covers/${esc(p.id)}.webp" alt="${esc(p.name)}" width="960" height="600" loading="lazy"></div>
+    <${tag} class="pcard glass" data-reveal>
+      <div class="pcard__img"><img src="assets/covers/${esc(p.id)}.webp" alt="" width="960" height="600" loading="lazy"></div>
       <div class="pcard__body">
         <div class="pcard__top"><h3>${esc(p.name)}</h3><span class="pcard__year">${esc(p.year)}</span></div>
-        <p title="${esc(p.tagline)}">${esc(p.tagline)}</p>
+        <p>${esc(p.tagline)}</p>
         <span class="pcard__go${href ? '' : ' pcard__go--off'}">${go}</span>
       </div>
     </${href ? 'a' : 'article'}>`;

@@ -13,7 +13,7 @@ const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 const SECTIONS = ['top', 'about', 'work', 'awards', 'stack', 'contact'];
 const DEG = Math.PI / 180;
 
-// tier 0: everything · 1: no trails · 2: + DPR 1 · 3: + half the Milky Way stars. Lite starts at 1.
+// tier 0: everything · 1: no trails · 2: + DPR 1 · 3: + half the Milky Way (stars and dust). Lite starts at 1.
 let tier = LITE ? 1 : 0;
 
 let renderer;
@@ -148,7 +148,7 @@ const starGroup = new THREE.Group(); starGroup.rotation.z = Math.PI / 4; starSce
 
 // Milky Way: the band of our own galaxy seen from inside it. A tilted great circle of dense faint
 // stars around the star camera, brightest toward the galactic centre, with soft purple/blue/gold
-// dust on top. It turns about its own axis very slowly, so it drifts along itself.
+// dust on top. Point sizes are CSS px: three already multiplies by the pixel ratio. It turns about its own axis very slowly, so it drifts along itself.
 const milky = new THREE.Group(); milky.position.copy(starCam.position); milky.rotation.set(-0.42, -0.62, 0.5);
 starScene.add(milky);
 const milkyLayers = [];
@@ -172,16 +172,16 @@ const milkyLayers = [];
   const starsN = LITE ? 9000 : 22000;
   layer(starsN, () => { const L = lon(); return [L, lat(L, 0.12)]; },
     (c, L) => { const k = 0.12 + r() ** 2 * 0.6; c.copy(white).lerp(r() < 0.5 ? warm : cool, r() * 0.7).multiplyScalar(k); },
-    1.2 * baseDpr, 0.8, null);
+    1.2, 0.8, null);
   const dust = softDot(64);
   const tints = [hex('#7c3aed'), hex('#a855f7'), hex('#3b82f6'), hex('#22d3ee'), hex('#f59e0b'), hex('#fbbf24')];
-  layer(LITE ? 260 : 520, () => { const L = lon(); return [L, lat(L, 0.09)]; },
+  layer(LITE ? 160 : 340, () => { const L = lon(); return [L, lat(L, 0.09)]; },
     (c, L) => { // gold toward the centre, purple/blue along the arms
       const centre = Math.exp(-L * L / 0.3);
       c.copy(tints[r() < centre * 0.8 ? 4 + (r() * 2 | 0) : (r() * 4 | 0)]).multiplyScalar(0.55 + r() * 0.45); },
-    170 * baseDpr, 0.035, dust);
-  layer(LITE ? 120 : 240, () => { const L = gauss() * 0.6; return [L, lat(L, 0.06)]; },
-    c => c.copy(warm).lerp(white, r() * 0.5), 90 * baseDpr, 0.035, dust);
+    150, 0.04, dust);
+  layer(LITE ? 70 : 150, () => { const L = gauss() * 0.6; return [L, lat(L, 0.06)]; },
+    c => c.copy(warm).lerp(white, r() * 0.5), 80, 0.04, dust);
 }
 
 /* ── pass 2: journey scene (everything Sun-relative) ──────────── */
@@ -330,7 +330,7 @@ let cw = 0, ch = 0;
 function resize() {
   readPads();
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (w === cw && h === ch) return;
+  if (!w || !h || (w === cw && h === ch)) return;
   cw = w; ch = h;
   renderer.setSize(w, h, false);
   starCam.aspect = cam.aspect = w / h; starCam.updateProjectionMatrix(); cam.updateProjectionMatrix();
@@ -344,7 +344,7 @@ let sampleT = 0, sampleN = 0, sampleSum = 0;
 
 function applyTier() {
   if (tier >= 2) renderer.setPixelRatio(1);
-  if (tier >= 3) { const g = milkyLayers[0].geometry; g.setDrawRange(0, g.attributes.position.count / 2); }
+  if (tier >= 3) for (const m of milkyLayers) m.geometry.setDrawRange(0, m.geometry.attributes.position.count / 2); // the dust is the fill-rate cost
   for (const b of bodies) b.trail.visible = trailOn();
 }
 applyTier();
