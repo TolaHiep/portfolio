@@ -123,7 +123,7 @@ html.calm *{transition:none!important;animation:none!important}
   background:#030014;border:1px solid rgba(255,255,255,.1);transition:border-color .25s,box-shadow .25s}
 .btn::before{content:"";position:absolute;top:0;left:0;z-index:-1;width:110px;aspect-ratio:1;
   background:radial-gradient(ellipse at center,#fafafa,transparent,transparent);
-  offset-path:var(--path);offset-distance:0%;animation:star-btn 3s linear infinite}
+  offset-path:var(--path);offset-distance:0%;animation:star-btn var(--lap,3s) linear infinite}
 .btn::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:inherit;background:#030014;
   -webkit-mask:var(--stars);-webkit-mask-composite:source-in;mask:var(--stars);mask-composite:intersect;
   --stars:radial-gradient(circle at 12% 30%,#0000 1px,#000 1.6px),radial-gradient(circle at 27% 78%,#0000 .8px,#000 1.4px),
@@ -135,7 +135,6 @@ html.calm *{transition:none!important;animation:none!important}
 .btn:nth-child(2)::before{animation-delay:-.8s}.btn:nth-child(3)::before{animation-delay:-1.6s}.btn:nth-child(4)::before{animation-delay:-2.3s}
 @keyframes star-btn{to{offset-distance:100%}}
 /* ponytail: the rim light keeps running under reduced motion (small, moves no content), just slower */
-html.calm .btn::before{animation-duration:6s}
 
 /* ─── hero ─────────────────────────────────────────────────── */
 .hero{min-height:calc(100vh - 68px);display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*8) 0}
@@ -772,8 +771,15 @@ function heroIntro() {
 }
 
 // Mẫu 1 StarButton: the rim light's path is the button's own rectangle (text and fonts change its size)
-const starPath = new ResizeObserver(es => es.forEach(({ target: el }) =>
-  el.style.setProperty('--path', `path('M 0 0 H ${el.offsetWidth} V ${el.offsetHeight} H 0 V 0')`)));
+// Every light moves at the same speed (lap time = perimeter / speed) and all run on the page clock
+// (startTime 0), so buttons made at different moments (popup, language switch) stay in step.
+const STAR_SPEED = 140;  // px per second along the border
+const starPath = new ResizeObserver(es => es.forEach(({ target: el }) => {
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.setProperty('--path', `path('M 0 0 H ${w} V ${h} H 0 V 0')`);
+  el.style.setProperty('--lap', (2 * (w + h) / STAR_SPEED).toFixed(2) + 's');
+  el.getAnimations({ subtree: true }).forEach(a => { if (a.animationName === 'star-btn') a.startTime = 0; });
+}));
 document.querySelectorAll('.btn').forEach(el => starPath.observe(el));
 
 // project constellation: stars at fixed spots (desktop x,y · phone x,y · size), lines between them;
