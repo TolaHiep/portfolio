@@ -1,6 +1,6 @@
 // Run: node tests/space-math.test.mjs
 import assert from 'node:assert/strict';
-import { PLANETS, displayRadius, orbitAngle, spinAngle, smoothstep, interpKeyframes, nextTier, scrollPosition, stationAt }
+import { PLANETS, displayRadius, orbitAngle, spinAngle, smoothstep, interpKeyframes, nextTier, journeyAt, isJump }
   from '../assets/space-math.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} !≈ ${b}`);
@@ -43,20 +43,19 @@ assert.equal(PLANETS.length, 8);
 assert.ok(PLANETS.find(p => p.name === 'Saturn').ring);
 near(PLANETS.find(p => p.name === 'Uranus').tiltDeg, 97.8, 0.05);
 
-// scroll position: section i spans [top_i, top_i+h_i); y = viewport centre in page px
-const tops = [0, 800, 1600], hs = [800, 800, 400];
-assert.equal(scrollPosition(tops, hs, 0), 0);
-assert.equal(scrollPosition(tops, hs, 400), 0.5);
-assert.equal(scrollPosition(tops, hs, 1200), 1.5);
-assert.equal(scrollPosition(tops, hs, -50), 0);          // above first section
-assert.equal(scrollPosition(tops, hs, 5000), 2.999);      // below last section clamps
-// gap between sections (margins) counts as the end of the previous one
-assert.equal(scrollPosition([0, 900], [800, 800], 850), 0.999);
+// journey: content spans per section; the camera holds station i over section i's content
+// and flies i -> i+1 across the open sky between them
+const spans = [{ start: 0, end: 900 }, { start: 1300, end: 2000 }, { start: 2400, end: 3000 }];
+assert.deepEqual(journeyAt(spans, -10), { i: 0, f: 0, reading: false });
+assert.deepEqual(journeyAt(spans, 450), { i: 0, f: 0, reading: true });
+assert.deepEqual(journeyAt(spans, 1100), { i: 0, f: 0.5, reading: false });  // mid-gap
+assert.deepEqual(journeyAt(spans, 1300), { i: 1, f: 0, reading: true });     // arrived as content starts
+assert.deepEqual(journeyAt(spans, 2200), { i: 1, f: 0.5, reading: false });
+assert.deepEqual(journeyAt(spans, 9999), { i: 2, f: 0, reading: false });    // past the end holds last
 
-// camera holds keyframe i around the middle of section i
-assert.deepEqual(stationAt(0.2), { i: 0, f: 0 });
-assert.deepEqual(stationAt(1.5), { i: 1, f: 0 });
-assert.deepEqual(stationAt(2.0), { i: 1, f: 0.5 });
-assert.deepEqual(stationAt(5.9, 6), { i: 5, f: 0 });
+// a jump (reload restore, anchor, Home/End) snaps instead of flying
+assert.equal(isJump({ i: 0, f: 0 }, { i: 3, f: 0 }), true);
+assert.equal(isJump({ i: 1, f: 0.2 }, { i: 1, f: 0.6 }), false);
+assert.equal(isJump({ i: 1, f: 0.9 }, { i: 2, f: 0 }), false);
 
 console.log('ok');

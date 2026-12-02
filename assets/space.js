@@ -3,7 +3,7 @@
    (html.no-space shows the CSS gradient instead). */
 import * as THREE from './vendor/three.module.min.js';
 import { PLANETS, displayRadius, orbitAngle, spinAngle, interpKeyframes, nextTier,
-         scrollPosition, stationAt } from './space-math.js';
+         journeyAt, isJump } from './space-math.js';
 
 const canvas = document.getElementById('space');
 // Reduced motion: keep the slow ambient motion (orbits, spin, star drift) but no camera flight,
@@ -64,11 +64,17 @@ function softDot(size = 64, inner = 'rgba(255,255,255,1)') {
 }
 
 /* ── planet textures (procedural, no downloads) ─────────────── */
+// Built one per idle slot after the first frame, so startup never blocks on noise.
+const idle = window.requestIdleCallback || (fn => setTimeout(fn, 30));
+const texQueue = [];
+const later = fn => texQueue.push(fn);
+function drainTextures() { const fn = texQueue.shift(); if (fn) { fn(); idle(drainTextures); } }
+function lazyMap(mat, make) { later(() => { mat.map = make(); mat.color.set(0xffffff); mat.needsUpdate = true; }); return mat; }
 const TW = LITE ? 256 : 512, TH = TW / 2;
 function planetTexture(p, seed) {
   const c = document.createElement('canvas'); c.width = TW; c.height = TH;
   const g = c.getContext('2d'), img = g.createImageData(TW, TH), d = img.data;
-  const noise = makeNoise(seed), cols = p.colors.map(hex), tmp = new THREE.Color();
+  const noise = makeNoise(seed), cols = p.colors.map(hex), tmp = new THREE.Color(), out = { r: 0, g: 0, b: 0 };
   for (let y = 0; y < TH; y++) {
     const v = y / TH, lat = (v - 0.5) * Math.PI;
     for (let x = 0; x < TW; x++) {
@@ -94,7 +100,8 @@ function planetTexture(p, seed) {
         tmp.copy(cols[0]).lerp(cols[n > 0.5 ? 1 : 2], Math.abs(n - 0.5) * 2.2);
       }
       const o = (y * TW + x) * 4;
-      d[o] = tmp.r * 255; d[o + 1] = tmp.g * 255; d[o + 2] = tmp.b * 255; d[o + 3] = 255;
+      tmp.getRGB(out, THREE.SRGBColorSpace); // Color is linear; canvas bytes are sRGB
+      d[o] = out.r * 255; d[o + 1] = out.g * 255; d[o + 2] = out.b * 255; d[o + 3] = 255;
     }
   }
   g.putImageData(img, 0, 0);
@@ -178,7 +185,7 @@ const galaxy = (() => {
 
 // Sun
 const sunMat = LITE
-  ? new THREE.MeshBasicMaterial({ map: planetTexture({ kind: 'rock', colors: ['#ffb43c', '#fff1b0', '#ff7a1a'] }, 11) })
+  ? lazyMap(new THREE.MeshBasicMaterial({ color: '#ffb43c' }), () => planetTexture({ kind: 'rock', colors: ['#ffb43c', '#fff1b0', '#ff7a1a'] }, 11))
   : new THREE.ShaderMaterial({
       uniforms: { t: { value: 0 } },
       vertexShader: `varying vec3 vP; varying vec3 vN; varying vec3 vV;
@@ -233,12 +240,14 @@ const bodies = PLANETS.map((p, idx) => {
   const holder = new THREE.Group();          // moves along the orbit
   const tilt = new THREE.Group(); tilt.rotation.z = p.tiltDeg * DEG; holder.add(tilt);
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 48, 32),
-    new THREE.MeshStandardMaterial({ map: planetTexture(p, 20 + idx), roughness: 1, metalness: 0 }));
+    lazyMap(new THREE.MeshStandardMaterial({ color: p.colors[0], roughness: 1, metalness: 0 }), () => planetTexture(p, 20 + idx)));
   tilt.add(mesh);
   let clouds = null;
   if (p.kind === 'earth') {
     clouds = new THREE.Mesh(new THREE.SphereGeometry(p.radius * 1.025, 48, 32),
-      new THREE.MeshStandardMaterial({ map: cloudTexture(), transparent: true, depthWrite: false, roughness: 1 }));
+      new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 1 }));
+    clouds.visible = false;
+    later(() => { clouds.material.map = cloudTexture(); clouds.material.needsUpdate = true; clouds.visible = true; });
     tilt.add(clouds);
     const atmo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: '#5fb4ff', transparent: true, opacity: 0.35,
       depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -291,25 +300,33 @@ function keyframes(t) {
 
 /* ── scroll + pointer ─────────────────────────────────────────── */
 const els = SECTIONS.map(id => document.getElementById(id));
-function readScroll() {
-  const sy = scrollY, tops = [], hs = [];
-  for (const el of els) { if (!el) continue; const b = el.getBoundingClientRect(); tops.push(b.top + sy); hs.push(Math.max(1, b.height)); }
-  return scrollPosition(tops, hs, sy + innerHeight / 2);
+let pads = [];   // [paddingTop, paddingBottom] per section; depends only on viewport size
+const readPads = () => { pads = els.map(el => { const cs = getComputedStyle(el); return [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)]; }); };
+function readJourney() {
+  const spans = els.map((el, i) => { const b = el.getBoundingClientRect();
+    return { start: b.top + pads[i][0], end: Math.max(b.top + pads[i][0] + 1, b.bottom - pads[i][1]) }; });
+  return journeyAt(spans, innerHeight / 2);  // viewport-relative: no scrollY read before layout
 }
 const mouse = { x: 0, y: 0 };
 if (matchMedia('(pointer: fine)').matches && !REDUCE)
   addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
 
 /* ── loop ─────────────────────────────────────────────────────── */
+// Size from the canvas's CSS box (100vw x 100vh): on phones the URL bar showing/hiding changes
+// innerHeight but not 100vh, so this neither stretches the scene nor reallocates every scroll.
+let cw = 0, ch = 0;
 function resize() {
-  const w = innerWidth, h = innerHeight;
+  readPads();
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w === cw && h === ch) return;
+  cw = w; ch = h;
   renderer.setSize(w, h, false);
   starCam.aspect = cam.aspect = w / h; starCam.updateProjectionMatrix(); cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 resize();
 
-let t = 0, last = performance.now(), snapped = false, raf = 0, dim = 1;
+let t = 0, last = performance.now(), snapped = false, raf = 0, dim = 1, prevJ = { i: 0, f: 0 };
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
 let sampleT = 0, sampleN = 0, sampleSum = 0;
 
@@ -346,10 +363,12 @@ function frame(dt) {
   sun.rotation.y += dt * 0.05;
   updateBodies(dt);
 
-  const s = REDUCE ? 1.5 : readScroll(), { i, f } = stationAt(s, SECTIONS.length);
+  const j = REDUCE ? { i: 1, f: 0, reading: false } : readJourney(), { i, f } = j;
+  if (isJump(prevJ, j)) snapped = false;   // reload restore, anchor link, Home/End: cut, don't fly
+  prevJ = j;
   const k = interpKeyframes(keyframes(t), i, f);
-  // reading: while a section's middle fills the screen, darken the scene 25%
-  const local = s - Math.floor(s), reading = local > 0.15 && local < 0.85 && Math.floor(s) > 0 ? 0.75 : 1;
+  // reading: while a section's content is on screen, darken the scene 25% (not the Hero)
+  const reading = j.reading && i > 0 ? 0.75 : 1;
   const ease = snapped ? 1 - Math.pow(0.94, dt * 60) : 1;
   tmpV.set(k.pos[0] + mouse.x * 2, k.pos[1] - mouse.y * 2, k.pos[2]);
   camPos.lerp(tmpV, ease); camLook.lerp(tmpV.set(...k.look), ease);
@@ -380,6 +399,7 @@ function loop(now) {
   raf = requestAnimationFrame(loop);
 }
 
+requestAnimationFrame(() => idle(drainTextures));
 {
   document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(raf);

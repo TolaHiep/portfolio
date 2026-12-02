@@ -52,19 +52,19 @@ export function interpKeyframes(frames, i, f) {
 
 export const nextTier = (tier, meanMs) => (meanMs > 22 ? Math.min(tier + 1, 3) : tier);
 
-// Continuous position s = i + f of a page point y among sections (tops/heights in page px).
-// A gap after a section counts as that section's end; past the last one clamps to its end.
-export function scrollPosition(tops, heights, y) {
-  let i = -1;
-  while (i + 1 < tops.length && tops[i + 1] <= y) i++;
-  if (i < 0) return 0;
-  return i + Math.min((y - tops[i]) / heights[i], 0.999);
+// Where the camera is for a page point y (viewport centre, page px).
+// spans[i] = section i's content box {start, end}. Over content the camera holds station i
+// (reading); in the open sky between end_i and start_{i+1} it flies i -> i+1.
+export function journeyAt(spans, y) {
+  const last = spans.length - 1;
+  if (y < spans[0].start) return { i: 0, f: 0, reading: false };
+  for (let i = 0; i <= last; i++) {
+    if (y < spans[i].end) return { i, f: 0, reading: true };
+    if (i < last && y < spans[i + 1].start)
+      return { i, f: (y - spans[i].end) / (spans[i + 1].start - spans[i].end), reading: false };
+  }
+  return { i: last, f: 0, reading: false };
 }
 
-// Camera keyframe i sits at the middle of section i; between middles it travels.
-export function stationAt(s, n = 6) {
-  const u = s - 0.5;
-  if (u < 0) return { i: 0, f: 0 };
-  const i = Math.floor(u);
-  return i >= n - 1 ? { i: n - 1, f: 0 } : { i, f: u - i };
-}
+// More than ~one station in one frame means the page jumped: snap, don't fly.
+export const isJump = (a, b) => Math.abs(a.i + a.f - (b.i + b.f)) > 0.9;
