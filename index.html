@@ -214,7 +214,7 @@ html.no-space #space{display:none}
 .cmap__card::before{content:"";position:absolute;inset:-14% -12%;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,rgba(3,0,20,.7),rgba(3,0,20,.35) 65%,transparent)}
 .cmap__card.swap{opacity:0;transform:translateY(8px)}
-.cmap__card .pcard__img{box-shadow:0 0 0 1px rgba(196,181,253,.18),0 20px 60px -18px rgba(112,66,248,.9)}
+.cmap__card .pcard__img{box-shadow:0 20px 60px -18px rgba(112,66,248,.9)}
 .cmap__card .pcard__body{padding-top:calc(var(--u)*1.5);gap:10px}
 .pcard__no{font-family:var(--mono);font-size:var(--t-xs);letter-spacing:.14em;color:var(--accent2)}
 .pcard__no b{color:#fff;font-weight:600}
@@ -247,13 +247,12 @@ html.pm-open{overflow:hidden}
 .pm__links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .pm__gal{margin-top:calc(var(--u)*3)}
 .pm__gal+.pm__flow{margin-top:calc(var(--u)*3)!important}
-.pm__stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);background:#05010f;
-  aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
-.pm__stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pm__stage{position:relative;height:min(62vh,640px);display:flex;align-items:center;justify-content:center}
+.pm__stage img{max-width:100%;max-height:100%;display:block;border-radius:12px;box-shadow:0 24px 70px -24px rgba(0,0,0,.9)}
 .pm__cap{margin:10px 0 0;font-family:var(--mono);font-size:var(--t-xs);color:var(--muted)}
 .pm__thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
 .pm__thumbs button{flex:0 0 112px;height:70px;padding:0;border-radius:8px;overflow:hidden;cursor:pointer;
-  border:1px solid var(--line);background:#05010f;opacity:.6;transition:opacity .2s,border-color .2s}
+  border:1px solid transparent;background:none;opacity:.55;transition:opacity .2s,border-color .2s}
 .pm__thumbs button[aria-current=true],.pm__thumbs button:hover{opacity:1;border-color:var(--accent)}
 .pm__thumbs img{width:100%;height:100%;object-fit:cover;object-position:top}
 .pm__nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:999px;border:1px solid var(--line-strong);
@@ -292,8 +291,7 @@ html.pm-open{overflow:hidden}
 .pcard{display:flex;flex-direction:column;color:inherit;text-shadow:0 1px 10px rgba(3,0,20,.95);
   transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
 a.pcard:hover,a.pcard:focus-visible{transform:translateY(-6px)}
-a.pcard:hover .pcard__img,a.pcard:focus-visible .pcard__img{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 1px rgba(34,211,238,.2),0 22px 50px -14px rgba(112,66,248,.85)}
-.pcard__img{aspect-ratio:16/10;overflow:hidden;border-radius:14px;border:1px solid var(--line-strong);
+.pcard__img{aspect-ratio:16/10;overflow:hidden;border-radius:14px;border:0;
   box-shadow:0 18px 50px -20px rgba(112,66,248,.7)}
 .pcard__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1)}
 a.pcard:hover .pcard__img img{transform:scale(1.06)}
@@ -303,7 +301,6 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .pcard__year{font-family:var(--mono);font-size:var(--t-xs);color:var(--muted)}
 .pcard p{font-size:13.5px;line-height:1.5;color:#c9c9d8;margin:0}
 .pcard__go{margin-top:auto;padding-top:6px;font-family:var(--mono);font-size:var(--t-xs);font-weight:600;color:var(--accent)}
-.pcard__go--off{color:var(--muted);font-weight:400}
 .psr__txt{font-size:15px;line-height:1.6;margin:0;color:#dcdce8}
 .chip{font-family:var(--mono);font-size:var(--t-xs);padding:5px 11px;border-radius:999px;
   background:rgba(112,66,248,.1);color:#cfc7f5;border:1px solid var(--line);transition:border-color .2s,color .2s,box-shadow .2s}
@@ -320,10 +317,9 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .awards__carousel{grid-column:7 / span 6;align-self:start}
 @media (max-width:900px){.awards__txt,.awards__carousel{grid-column:1/-1}.awards__carousel{margin-top:calc(var(--u)*2)}}
 @media (max-width:600px){.awards-card{padding:calc(var(--u)*2.5)}}
-.awards__viewport{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line-strong);
-  background:rgba(3,0,20,.6);aspect-ratio:16/10}
+.awards__viewport{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:3/2}
 .awards__track{height:100%;display:flex;transition:transform .55s cubic-bezier(.22,1,.36,1)}
-.awards__track img{width:100%;height:100%;flex:0 0 100%;object-fit:contain;padding:8px}
+.awards__track img{width:100%;height:100%;flex:0 0 100%;object-fit:cover}
 .awards__nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;
   border:1px solid var(--line-strong);background:rgba(3,0,20,.72);color:var(--ink);cursor:pointer;
   display:grid;place-items:center;font-size:24px;line-height:1;backdrop-filter:blur(10px);transition:border-color .2s,color .2s,background .2s}
@@ -385,8 +381,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   .hero__sub{font-size:var(--t-base)}
   .section,.contact{padding:28vh 0 calc(var(--u)*4)}
   .head h2{font-size:clamp(28px,9vw,40px)}
-  .awards__viewport{border-radius:8px;aspect-ratio:4/3}
-  .awards__track img{padding:4px}
+  .awards__viewport{border-radius:8px}
   .awards__nav{width:36px;height:36px}
 }
 /* desktop: each section's content fills exactly one screen below the bar (Mẫu 1); the open sky sits above it.
@@ -412,7 +407,6 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   .pcard__img img{object-position:top}
   .pcard p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .awards-card{padding:calc(var(--u)*3)}
-  .awards__viewport{aspect-ratio:auto;height:clamp(220px,calc(100vh - 330px),460px)}
 }
 @media (min-width:1101px){.pcard h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}
   .about-card .hero__contact{padding:0}}
@@ -606,9 +600,7 @@ const splitChars = text => text.split(' ')
   .join(' ');
 
 function projectCard(p, c, i) {
-  const href = p.demo || p.github;
-  const go = href ? `<a class="pcard__go" href="${esc(href)}" target="_blank" rel="noopener">${esc(p.demo ? c.liveDemo : c.viewCode)} ↗</a>`
-                  : `<span class="pcard__go pcard__go--off">${esc(c.privateRepo)}</span>`;
+  const go = p.demo ? `<a class="pcard__go" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(c.liveDemo)} ↗</a>` : '';
   const n = String(i + 1).padStart(2, '0'), of = String(c.projects.length).padStart(2, '0');
   return `
     <article class="pcard">
@@ -851,7 +843,7 @@ function openProject(i) {
       <span class="pcard__no"><b>${String(i + 1).padStart(2, '0')}</b> / ${String(c.projects.length).padStart(2, '0')} · ${esc(p.year)}</span>
       <h3 id="pm-title">${esc(p.name)}</h3>
       <p class="pm__tag">${esc(p.tagline)}</p>
-      <div class="pm__links">${p.demo ? `<a class="btn btn--solid" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(c.liveDemo)} ↗</a>` : ''}${p.github ? `<a class="btn btn--line" href="${esc(p.github)}" target="_blank" rel="noopener">${esc(c.viewCode)} ↗</a>` : ''}</div>
+      <div class="pm__links">${p.demo ? `<a class="btn btn--solid" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(c.liveDemo)} ↗</a>` : ''}</div>
     </div>
     <div class="pm__sum">${(p.sum || []).map((t, k) => `<div><h4>${esc([c.lblProblem, c.lblSolution, c.lblResult][k])}</h4><p>${esc(t)}</p></div>`).join('')}</div>
     <div class="pm__gal">
