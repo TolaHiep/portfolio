@@ -761,7 +761,7 @@ cmap.addEventListener('click', e => { const st = e.target.closest('.cstar'); if 
 new ResizeObserver(drawLines).observe(cmap);
 cmap.querySelector('.cmap__card').addEventListener('transitionend', e => { if (e.propertyName === 'top') drawLines(); });
 
-// guided tour: one continuous eased glide from the top to the end of the page (18-28 s), so the camera flies
+// guided tour: glides section to section (2.2-4 s each, eased) with a 2 s stop at each, so the camera flies
 // the whole journey as if scrolled by hand; any wheel, touch, key or the button stops it and hands back control.
 // The visitor asked for it, so it glides even with reduced motion on.
 const tourBtn = document.getElementById('tour');
@@ -784,11 +784,15 @@ function glide(run, to, dur) {
   });
 }
 async function tour() {
-  const run = ++tourRun;
+  const run = ++tourRun, end = () => document.documentElement.scrollHeight - innerHeight;
+  const pause = ms => new Promise(res => setTimeout(() => res(run === tourRun), ms));
   tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStop;
-  if (!await glide(run, 0, 2500)) return;
-  const end = document.documentElement.scrollHeight - innerHeight;
-  if (!await glide(run, end, Math.min(28000, Math.max(18000, end * 4)))) return;
+  for (const id of ['top', 'about', 'work', 'awards', 'stack', 'contact']) {
+    const el = document.getElementById(id);
+    const to = id === 'top' ? 0 : Math.min(end(), el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
+    if (!await glide(run, to, Math.min(4000, Math.max(2200, Math.abs(to - scrollY) * 2.4)))) return;
+    if (!await pause(2000)) return;                                   // a short stop at each section
+  }
   stopTour();
 }
 function stopTour() {
