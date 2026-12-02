@@ -8,16 +8,17 @@
 
 const TAU = Math.PI * 2;
 
+// L0 = mean longitude at J2000 (deg), so today's layout matches the real sky
 // a = semi-major axis (AU), period (Earth years), tilt (deg), day = sidereal rotation (h; <0 retrograde)
 export const PLANETS = [
-  { name: 'Mercury', aAU: 0.387, periodYears: 0.2408, tiltDeg: 0.03,  dayHours: 1407.6,  radius: 0.38, kind: 'rock',  colors: ['#8c8580', '#b5aea6', '#5e5852'] },
-  { name: 'Venus',   aAU: 0.723, periodYears: 0.6152, tiltDeg: 177.4, dayHours: -5832.5, radius: 0.62, kind: 'rock',  colors: ['#d9b77a', '#f1d9a6', '#b38a4e'] },
-  { name: 'Earth',   aAU: 1.0,   periodYears: 1.0,    tiltDeg: 23.44, dayHours: 23.93,   radius: 0.66, kind: 'earth', colors: ['#1d4e89', '#3f8f4a', '#ffffff'] },
-  { name: 'Mars',    aAU: 1.524, periodYears: 1.8809, tiltDeg: 25.19, dayHours: 24.62,   radius: 0.48, kind: 'rock',  colors: ['#b4492a', '#d9774b', '#7a2e1a'] },
-  { name: 'Jupiter', aAU: 5.203, periodYears: 11.862, tiltDeg: 3.13,  dayHours: 9.93,    radius: 1.55, kind: 'gas',   colors: ['#c9a27a', '#efe0c8', '#9c6b45', '#d8b48e'] },
-  { name: 'Saturn',  aAU: 9.537, periodYears: 29.457, tiltDeg: 26.73, dayHours: 10.66,   radius: 1.3,  kind: 'gas',   colors: ['#d8c08f', '#efe2bf', '#b89a63'], ring: true },
-  { name: 'Uranus',  aAU: 19.19, periodYears: 84.011, tiltDeg: 97.77, dayHours: -17.24,  radius: 0.95, kind: 'ice',   colors: ['#9fd8de', '#c6eef0', '#7cc0c9'] },
-  { name: 'Neptune', aAU: 30.07, periodYears: 164.79, tiltDeg: 28.32, dayHours: 16.11,   radius: 0.92, kind: 'ice',   colors: ['#3d64d8', '#6d8ff0', '#2a47a8'] },
+  { name: 'Mercury', L0deg: 252.25, aAU: 0.387, periodYears: 0.2408, tiltDeg: 0.03,  dayHours: 1407.6,  radius: 0.38, kind: 'rock',  colors: ['#8c8580', '#b5aea6', '#5e5852'] },
+  { name: 'Venus', L0deg: 181.98,   aAU: 0.723, periodYears: 0.6152, tiltDeg: 177.4, dayHours: -5832.5, radius: 0.62, kind: 'rock',  colors: ['#d9b77a', '#f1d9a6', '#b38a4e'] },
+  { name: 'Earth', L0deg: 100.46,   aAU: 1.0,   periodYears: 1.0,    tiltDeg: 23.44, dayHours: 23.93,   radius: 0.66, kind: 'earth', colors: ['#1d4e89', '#3f8f4a', '#ffffff'] },
+  { name: 'Mars', L0deg: 355.43,    aAU: 1.524, periodYears: 1.8809, tiltDeg: 25.19, dayHours: 24.62,   radius: 0.48, kind: 'rock',  colors: ['#b4492a', '#d9774b', '#7a2e1a'] },
+  { name: 'Jupiter', L0deg: 34.4, aAU: 5.203, periodYears: 11.862, tiltDeg: 3.13,  dayHours: 9.93,    radius: 1.55, kind: 'gas',   colors: ['#c9a27a', '#efe0c8', '#9c6b45', '#d8b48e'] },
+  { name: 'Saturn', L0deg: 49.94,  aAU: 9.537, periodYears: 29.457, tiltDeg: 26.73, dayHours: 10.66,   radius: 1.3,  kind: 'gas',   colors: ['#d8c08f', '#efe2bf', '#b89a63'], ring: true },
+  { name: 'Uranus', L0deg: 313.23,  aAU: 19.19, periodYears: 84.011, tiltDeg: 97.77, dayHours: -17.24,  radius: 0.95, kind: 'ice',   colors: ['#9fd8de', '#c6eef0', '#7cc0c9'] },
+  { name: 'Neptune', L0deg: 304.88, aAU: 30.07, periodYears: 164.79, tiltDeg: 28.32, dayHours: 16.11,   radius: 0.92, kind: 'ice',   colors: ['#3d64d8', '#6d8ff0', '#2a47a8'] },
 ];
 
 export const displayRadius = (aAU, k = 6, p = 0.42) => k * aAU ** p;
@@ -50,3 +51,20 @@ export function interpKeyframes(frames, i, f) {
 }
 
 export const nextTier = (tier, meanMs) => (meanMs > 22 ? Math.min(tier + 1, 3) : tier);
+
+// Continuous position s = i + f of a page point y among sections (tops/heights in page px).
+// A gap after a section counts as that section's end; past the last one clamps to its end.
+export function scrollPosition(tops, heights, y) {
+  let i = -1;
+  while (i + 1 < tops.length && tops[i + 1] <= y) i++;
+  if (i < 0) return 0;
+  return i + Math.min((y - tops[i]) / heights[i], 0.999);
+}
+
+// Camera keyframe i sits at the middle of section i; between middles it travels.
+export function stationAt(s, n = 6) {
+  const u = s - 0.5;
+  if (u < 0) return { i: 0, f: 0 };
+  const i = Math.floor(u);
+  return i >= n - 1 ? { i: n - 1, f: 0 } : { i, f: u - i };
+}
