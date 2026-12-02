@@ -187,19 +187,41 @@ html.no-space #space{display:none}
 .hero__contact > :last-child{border-bottom:0}
 .hero__contact a:hover{color:var(--accent);padding-left:6px}
 
-/* ─── projects: Mẫu 1 image cards ─────────────────────────── */
-.strip{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
-#projects{display:flex;gap:clamp(16px,2vw,32px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
-  padding:8px max(24px,calc(50vw - 620px)) 18px;scroll-padding:0 max(24px,calc(50vw - 620px));
-  scrollbar-width:thin;scrollbar-color:rgba(112,66,248,.6) transparent;overscroll-behavior-x:contain}
-#projects.is-pinned{scroll-snap-type:none;scroll-behavior:auto;overflow-x:hidden}
-#projects::-webkit-scrollbar{height:6px}#projects::-webkit-scrollbar-thumb{background:rgba(112,66,248,.6);border-radius:9px}
-#projects > .pcard{flex:0 0 clamp(270px,34vw,560px);scroll-snap-align:start}
-@media (max-width:600px){#projects > .pcard{flex-basis:84vw}}
-.strip__nav{display:flex;justify-content:center;gap:12px;margin-top:6px}
-.snav{width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(3,0,20,.6);color:#fff;
-  font-size:22px;cursor:pointer;transition:border-color .2s,color .2s,opacity .2s}
-.snav:hover{border-color:var(--accent);color:var(--accent)}.snav:disabled{opacity:.3;cursor:default}
+/* ─── projects: a constellation, one star per project; the active one opens its card ─── */
+.cmap{position:relative;height:clamp(400px,calc(100vh - 250px),660px);margin-top:calc(var(--u)*1)}
+.cmap__stars{position:absolute;inset:0}
+.cmap__lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cmap__lines line{stroke:rgba(196,181,253,.28);stroke-width:1;stroke-dasharray:3 5;transition:stroke .3s}
+.cmap__lines line.on{stroke:rgba(196,181,253,.75);stroke-dasharray:none}
+.cstar{position:absolute;left:var(--x);top:var(--y);z-index:2;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;
+  background:none;cursor:pointer;color:inherit}
+.cstar i{position:absolute;left:50%;top:50%;width:var(--s,9px);height:var(--s,9px);margin:calc(var(--s,9px) / -2) 0 0 calc(var(--s,9px) / -2);
+  border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.75),0 0 22px 6px rgba(167,139,250,.55);
+  animation:twinkle var(--tw,3s) ease-in-out infinite;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.cstar i::before,.cstar i::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--s,9px) * 4.5);height:1px;
+  transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)}
+.cstar i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.cstar b{position:absolute;left:50%;top:calc(100% - 4px);transform:translateX(-50%);white-space:nowrap;
+  font-family:var(--mono);font-size:12.5px;font-weight:500;color:#cfc9ee;text-shadow:0 1px 8px rgba(3,0,20,1);transition:color .3s}
+.cstar:hover i,.cstar:focus-visible i,.cstar[aria-pressed=true] i{transform:scale(1.7)}
+.cstar[aria-pressed=true] b,.cstar:hover b{color:#fff}
+.cstar[aria-pressed=true]::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(196,181,253,.8);
+  animation:ring 2.4s ease-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}45%{opacity:.55}55%{opacity:.85}}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.cmap__card{position:absolute;z-index:3;width:min(420px,34%);padding:12px 12px 14px;border-radius:16px;
+  background:rgba(3,0,20,.72);border:1px solid var(--line-strong);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:0 24px 60px -20px rgba(112,66,248,.7);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
+.cmap__card.swap{opacity:0;transform:translateY(8px)}
+.cmap__card .pcard p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cmap__hint{text-align:center;font-family:var(--mono);font-size:var(--t-xs);color:var(--accent2);margin:0}
+@media (max-width:700px){
+  .cmap{height:auto;padding-top:500px}
+  .cmap__stars{bottom:auto;height:480px}
+  .cstar{left:var(--mx);top:var(--my)}
+  .cmap__card{position:relative;left:auto!important;top:auto!important;width:auto;margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){.cstar i,.cstar[aria-pressed=true]::before{animation:none}}
 .pcard{display:flex;flex-direction:column;color:inherit;text-shadow:0 1px 10px rgba(3,0,20,.95);
   transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
 a.pcard:hover,a.pcard:focus-visible{transform:translateY(-6px)}
@@ -319,8 +341,6 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   .about-card .hero__contact{flex-direction:row;flex-wrap:wrap;gap:0 calc(var(--u)*2.5);padding:0;margin-top:var(--u);
     background:none;border:0;box-shadow:none;backdrop-filter:none;font-size:var(--t-xs)}
   .about-card .hero__contact > *{border:0;min-height:36px}
-  /* work: one row; the cover width follows the screen height so the row fits one screen */
-  #projects > .pcard{flex-basis:min(560px,34vw,calc((100vh - 400px) * 1.6))}
   .pcard p{font-size:14.5px}
   .pcard__img img{object-position:top}
   .pcard p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -421,8 +441,12 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <span class="pill"><svg><use href="#sparkle"/></svg><span>01 · <span id="work-count"></span></span></span>
       <h2 data-t="workTitle"></h2>
     </div>
-    <div class="strip" data-reveal><div id="projects" tabindex="0"></div>
-      <div class="strip__nav"><button class="snav" type="button" data-dir="-1" aria-label="Previous project">&lsaquo;</button><button class="snav" type="button" data-dir="1" aria-label="Next project">&rsaquo;</button></div></div>
+    <p class="cmap__hint" data-t="mapHint" data-reveal></p>
+    <div class="cmap" id="projects" data-reveal>
+      <svg class="cmap__lines" aria-hidden="true"></svg>
+      <div class="cmap__stars" role="group"></div>
+      <div class="cmap__card" aria-live="polite"></div>
+    </div>
   </section>
 
   <section id="awards" class="section">
@@ -553,8 +577,13 @@ function render() {
   updateAwardsCarousel(awardIndex);
   startAwardCarousel();
 
-  document.getElementById('projects').innerHTML = c.projects.map((p, i) => projectCard(p, c, i)).join('');
-  requestAnimationFrame(stripEnds);
+  // one star per project; size = how much it carries (featured ones brighter)
+  document.querySelector('.cmap__stars').innerHTML = c.projects.map((p, i) => {
+    const [x, y, mx, my, sz] = CMAP.stars[i] || [50, 50, 50, 50, 9];
+    return `<button class="cstar" type="button" data-i="${i}" aria-pressed="false" aria-label="${esc(p.name)}"
+      style="--x:${(40 + x * 0.57).toFixed(1)}%;--y:${y}%;--mx:${mx}%;--my:${my}%;--s:${sz}px;--tw:${(2.4 + (i * 0.73) % 2).toFixed(2)}s"><i></i><b>${esc(p.name)}</b></button>`;
+  }).join('');
+  showProject(cmapActive, false);
 
   // Mẫu 1 Skills: every brand logo in one pyramid (widest row first), the rest of the stack as one line
   const all = c.stack.flatMap(g => g.items), logos = all.filter(i => ICON[i]), words = all.filter(i => !ICON[i]);
@@ -616,7 +645,7 @@ document.addEventListener('click', e => {
 const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches && !/motion=full/.test(location.search);
 const FINE = window.matchMedia('(pointer: fine)').matches;
 const hasGSAP = typeof gsap !== 'undefined';
-let heroPlayed = false, typeGen = 0, motionTriggers = [], stripTween = null;
+let heroPlayed = false, typeGen = 0, motionTriggers = [];
 
 if (hasGSAP && !REDUCE) gsap.registerPlugin(ScrollTrigger);
 
@@ -656,17 +685,47 @@ const starPath = new ResizeObserver(es => es.forEach(({ target: el }) =>
   el.style.setProperty('--path', `path('M 0 0 H ${el.offsetWidth} V ${el.offsetHeight} H 0 V 0')`)));
 document.querySelectorAll('.btn').forEach(el => starPath.observe(el));
 
-// project strip: arrows step one cover; they dim at the ends
-const strip = document.getElementById('projects');
-function stripEnds() { const st = document.getElementById('projects');
-  document.querySelectorAll('.snav').forEach(b => { b.disabled = +b.dataset.dir < 0
-    ? st.scrollLeft < 4 : st.scrollLeft > st.scrollWidth - st.clientWidth - 4; }); }
-document.querySelectorAll('.snav').forEach(b => b.addEventListener('click', () => {
-  const card = strip.querySelector('.pcard'), step = +b.dataset.dir * (card.offsetWidth + parseFloat(getComputedStyle(strip).columnGap));
-  // pinned: the page's scroll drives the strip 1:1, so step the page instead
-  if (strip.classList.contains('is-pinned')) scrollBy({ top: step, behavior: 'smooth' }); else strip.scrollBy({ left: step });
-}));
-strip.addEventListener('scroll', stripEnds, { passive: true }); addEventListener('resize', stripEnds);
+// project constellation: stars at fixed spots (desktop x,y · phone x,y · size), lines between them;
+// hover, focus or tap a star to open its card beside it (below the map on phones)
+const CMAP = {
+  stars: [[12, 56, 22, 8, 12], [27, 22, 72, 14, 9], [31, 84, 30, 30, 8], [46, 46, 70, 40, 12],
+          [62, 16, 24, 54, 9], [65, 74, 74, 66, 9], [81, 36, 30, 80, 10], [91, 70, 72, 92, 9]],
+  links: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [5, 7]]
+};
+let cmapActive = 0;
+const cmap = document.getElementById('projects');
+function drawLines() {
+  const box = cmap.getBoundingClientRect(), pts = [...cmap.querySelectorAll('.cstar')].map(el => {
+    const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
+  if (!pts.length) return;
+  cmap.querySelector('.cmap__lines').innerHTML = CMAP.links.map(([a, b]) =>
+    `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" class="${a === cmapActive || b === cmapActive ? 'on' : ''}"/>`).join('');
+  placeCard();
+}
+function placeCard() {
+  const card = cmap.querySelector('.cmap__card'), star = cmap.querySelector(`.cstar[data-i="${cmapActive}"]`);
+  if (!star || matchMedia('(max-width:700px)').matches) return;
+  // the card holds the left column (stars live in the right 60%), level with its star where it fits
+  const H = cmap.clientHeight, sy = star.offsetTop + 24, ch = card.offsetHeight;
+  card.style.left = '0px'; card.style.top = Math.max(0, Math.min(H - ch, sy - ch / 2)) + 'px';
+}
+function showProject(i, animate = true) {
+  const c = CONTENT[lang], card = cmap.querySelector('.cmap__card');
+  cmapActive = i;
+  cmap.querySelectorAll('.cstar').forEach(el => el.setAttribute('aria-pressed', +el.dataset.i === i));
+  const fill = () => { card.innerHTML = projectCard(c.projects[i], c, i); card.classList.remove('swap');
+    const img = card.querySelector('img'); if (img) { img.loading = 'eager'; img.onload = placeCard; } drawLines(); };
+  if (!animate || REDUCE) return fill();
+  card.classList.add('swap'); setTimeout(fill, 160);
+}
+cmap.addEventListener('pointerover', e => { const st = e.target.closest('.cstar');
+  if (st && e.pointerType === 'mouse' && +st.dataset.i !== cmapActive) showProject(+st.dataset.i); });
+cmap.addEventListener('focusin', e => { const st = e.target.closest('.cstar'); if (st && +st.dataset.i !== cmapActive) showProject(+st.dataset.i); });
+cmap.addEventListener('click', e => { const st = e.target.closest('.cstar'); if (!st) return;
+  showProject(+st.dataset.i);
+  // phones: the card sits under the map, bring it into view
+  if (matchMedia('(max-width:700px)').matches) setTimeout(() => cmap.querySelector('.cmap__card').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200); });
+new ResizeObserver(drawLines).observe(cmap);
 
 // interactions bound once (glow + magnetic buttons are on static markup)
 function initInteractions() {
@@ -692,7 +751,6 @@ function initMotion() {
   if (!hasGSAP || REDUCE) return;
   motionTriggers.forEach(t => t.kill());
   motionTriggers = [];
-  if (stripTween) { stripTween.scrollTrigger.kill(true); stripTween.kill(); stripTween = null; }
 
   // scroll reveal - replays each time an element enters (onLeaveBack re-hides)
   // Mẫu 1 feel: cards slide in from their side, heads rise
@@ -704,20 +762,6 @@ function initMotion() {
     onEnter: b => gsap.to(b, { autoAlpha: 1, x: 0, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', overwrite: true }),
     onLeaveBack: b => b.forEach(el => gsap.set(el, { ...from(el), overwrite: true }))
   }));
-
-  // desktop: scrolling down slides the project strip sideways while Work stays pinned (no dragging needed);
-  // touch screens swipe the strip natively
-  if (matchMedia('(min-width:1101px) and (pointer:fine)').matches) {
-    const work = document.getElementById('work'), st = document.getElementById('projects');
-    const lead = () => parseFloat(getComputedStyle(work).paddingTop) - 68;  // where a nav jump lands (see scroll-margin-top)
-    const run = () => st.scrollWidth - st.clientWidth;
-    if (run() > 0) {
-      st.classList.add('is-pinned');
-      stripTween = gsap.fromTo(st, { scrollLeft: 0 }, { scrollLeft: run, ease: 'none', scrollTrigger: {
-        trigger: work, pin: true, start: () => `top+=${lead()} top`, end: () => `+=${run()}`,
-        scrub: 0.5, invalidateOnRefresh: true } });
-    }
-  }
 
   ScrollTrigger.refresh();
 }

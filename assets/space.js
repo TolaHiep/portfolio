@@ -222,6 +222,68 @@ async function loadStars() {
   starNames = names; stars.visible = true;
 }
 
+// Warp field: stars in a box of side WARP_L that wraps around the camera. Scrolling flies the camera through it
+// (scroll speed → forward along the view, plus the camera's own moves), so stars rush past and stretch into
+// streaks; at rest they are faint dots. In the sky pass, so planets always draw over it.
+const WARP_L = 260, WARP_N = LITE ? 1400 : 3600;
+const warpUniforms = { uOffset: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector3() }, uL: { value: WARP_L },
+  uOpacity: { value: 1 }, uPR: { value: 1 } };
+const warpVS = `
+  attribute float aEnd; attribute float aB;
+  uniform vec3 uOffset, uVel; uniform float uL, uPR;
+  varying float vA;
+  void main() {
+    vec3 p = mod(position - uOffset + uL * 0.5, uL) - uL * 0.5;     // wrap around the camera
+    p -= uVel * aEnd;                                                // tail of the streak trails behind
+    float d = length(p);
+    vA = aB * smoothstep(uL * 0.5, uL * 0.2, d) * smoothstep(1.0, 6.0, d);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = clamp(260.0 / -mv.z, 1.0, 5.0) * uPR;
+  }`;
+const warpGeo = (dup) => {
+  const r = rng(21), n = WARP_N * dup, pos = new Float32Array(n * 3), end = new Float32Array(n), b = new Float32Array(n);
+  for (let i = 0; i < WARP_N; i++) {
+    const x = (r() - 0.5) * WARP_L, y = (r() - 0.5) * WARP_L, z = (r() - 0.5) * WARP_L, br = 0.35 + 0.65 * r() * r();
+    for (let k = 0; k < dup; k++) { const j = i * dup + k; pos.set([x, y, z], j * 3); end[j] = k; b[j] = br; }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
+  g.setAttribute('aB', new THREE.BufferAttribute(b, 1));
+  return g;
+};
+const warpMat = (frag) => new THREE.ShaderMaterial({ uniforms: warpUniforms, vertexShader: warpVS, fragmentShader: frag,
+  transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+const warp = new THREE.Group(); warp.renderOrder = 2; skyScene.add(warp);
+const warpDots = new THREE.Points(warpGeo(1), warpMat(`
+  uniform float uOpacity; varying float vA;
+  void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(0.85, 0.9, 1.0) * exp(-d * d * 4.0) * vA * uOpacity, 1.0); }`));
+const warpLines = new THREE.LineSegments(warpGeo(2), warpMat(`
+  uniform float uOpacity; varying float vA;
+  void main() { gl_FragColor = vec4(vec3(0.75, 0.8, 1.0) * vA * 0.8 * uOpacity, 1.0); }`));
+warpDots.frustumCulled = warpLines.frustumCulled = false;
+warp.add(warpDots, warpLines);
+const warpPrevCam = new THREE.Vector3(), warpDir = new THREE.Vector3(), warpStep = new THREE.Vector3();
+let warpPrevY = scrollY, warpSpeed = 0, warpPrimed = false;
+function updateWarp(dt) {
+  if (!warpPrimed) { warpPrevCam.copy(camPos); warpPrimed = true; }
+  // scroll speed in px/s, eased so a flick decays into a glide
+  const sy = scrollY, v = dt > 0 ? (sy - warpPrevY) / dt : 0; warpPrevY = sy;
+  warpSpeed += (Math.max(-6000, Math.min(6000, v)) - warpSpeed) * Math.min(1, dt * 6);
+  warpDir.copy(camLook).sub(camPos).normalize();
+  // distance flown this frame: the camera's own move (amplified) plus forward travel from the scroll
+  warpStep.copy(camPos).sub(warpPrevCam).multiplyScalar(0.7).addScaledVector(warpDir, warpSpeed * 0.06 * dt);
+  warpPrevCam.copy(camPos);
+  warpUniforms.uOffset.value.add(warpStep);
+  const o = warpUniforms.uOffset.value; o.set(((o.x % WARP_L) + WARP_L) % WARP_L, ((o.y % WARP_L) + WARP_L) % WARP_L, ((o.z % WARP_L) + WARP_L) % WARP_L);
+  // streak = how far the star moves in ~0.12 s at this speed, capped
+  const len = Math.min(WARP_L * 0.18, warpStep.length() / Math.max(dt, 1e-3) * 0.12);
+  warpUniforms.uVel.value.copy(warpStep).normalize().multiplyScalar(-len);
+  warpLines.visible = len > 0.4;
+  warp.position.copy(camPos);
+  warpUniforms.uPR.value = renderer.getPixelRatio();
+}
+
 // hover a bright star: its name and distance (only over empty sky, never over the page's text)
 const tip = document.createElement('div'), tipLabel = document.createElement('span');
 tip.className = 'star-tip'; tip.hidden = true; tip.appendChild(tipLabel); document.body.appendChild(tip);
@@ -406,7 +468,7 @@ function keyframes(t) {
   return [
     { pos: v(0, 14, 40), look: v(-heroShift(), cam.aspect < 1.1 ? 18 : 2, 0), dim: 1 },  // 1 Hero: whole system, large, right of the name
     { pos: v(0, 24, 50), look: v(0, 0, 0), dim: 1 },              // 2 About: whole system in view
-    { pos: v(15, 3.2, 17), look: v(-4, 0, -6), dim: 1 },          // 3 Work: low over the orbital plane
+    { pos: v(0, 30, 95), look: v(cam.aspect < 1.1 ? 0 : heroShift() * 2.3, cam.aspect < 1.1 ? -40 : 4, 0), dim: 1 }, // 3 Work: system small, behind the card column; open sky for the project constellation
     { pos: around(6.5, 2.2), look: v(sat.x, sat.y, sat.z), dim: 1 }, // 4 Awards: around Saturn
     { pos: v(-26, 34, 46), look: v(0, 0, 0), dim: 0.6 },          // 5 Stack: pulled back, dimmed
     { pos: GAL_VIEW, look: GAL_LOOK, dim: 1 },                      // 6 Contact: out of the galaxy, the Sun one star in it
@@ -499,6 +561,8 @@ function frame(dt) {
   skyRoot.position.copy(camPos);
   skyMat.opacity = skyMat.map ? 1 - out : 0;
   sky.visible = skyMat.opacity > 0.01;
+  if (!REDUCE) updateWarp(dt);
+  warpUniforms.uOpacity.value = 1 - 0.85 * out;
   if (stars.visible) {
     const u = starMat.uniforms;
     u.uTime.value = t; u.uPR.value = renderer.getPixelRatio(); u.uOpacity.value = 1 - 0.6 * out;
@@ -510,7 +574,7 @@ function frame(dt) {
   canvas.style.opacity = dim.toFixed(3);
 
   renderer.clear();
-  if (sky.visible || stars.visible) renderer.render(skyScene, cam);
+  renderer.render(skyScene, cam);
   renderer.clearDepth();
   renderer.render(scene, cam);
   if (tipPt) starTip();
