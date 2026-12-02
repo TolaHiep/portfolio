@@ -391,10 +391,10 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
     padding-bottom:calc(var(--u)*2);scroll-margin-top:calc(68px - max(38vh,calc(var(--u)*12)))}
   .head{gap:var(--u);margin-bottom:calc(var(--u)*2.5)}
   .head h2{font-size:clamp(28px,5.2vh,56px)}
-  /* about: portrait left, text right, contacts as one row */
+  /* about: text left, portrait right, contacts as one row */
   .about-grid{align-items:stretch}
-  .about-side{grid-column:1 / span 4;grid-row:1}
-  .about-card{grid-column:5 / -1;grid-row:1;padding:calc(var(--u)*3)}
+  .about-side{grid-column:9 / -1;grid-row:1}
+  .about-card{grid-column:1 / span 8;grid-row:1;padding:calc(var(--u)*3)}
   .portrait-box{aspect-ratio:auto;height:100%;min-height:260px}
   .portrait-box img{object-position:center 20%}
   .about p{font-size:17px;line-height:1.7;margin-bottom:calc(var(--u)*1.5)}
@@ -485,7 +485,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
       <h2 class="grad" data-t="name"></h2>
     </div>
     <div class="grid about-grid">
-      <div class="about-card open" data-reveal data-from="right">
+      <div class="about-card open" data-reveal data-from="left">
         <div class="about" id="hero-about"></div>
         <div class="hero__edu">
           <span data-t="eduSchool"></span> · <span data-t="eduDegree"></span> · <span data-t="eduYears"></span>
@@ -497,7 +497,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
           <a href="https://linkedin.com/in/hiepnm2003" target="_blank" rel="noopener" data-t="linkedin"></a>
         </div>
       </div>
-      <div class="about-side" data-reveal data-from="left">
+      <div class="about-side" data-reveal data-from="right">
         <div class="portrait-box">
           <img src="assets/portrait/nguyen-manh-hiep-portrait.jpg" alt="Nguyễn Mạnh Hiệp" width="1024" height="1024">
         </div>
