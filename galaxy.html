@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguyen Manh Hiep - Galaxy</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+:root{
+  --bg:#05050a;--ink:#f3f4f8;--muted:#a2a2b0;--line:rgba(255,255,255,.1);
+  --accent:#22d3ee;
+  --sans:'Archivo',Helvetica,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+#stage{position:fixed;inset:0;cursor:grab;touch-action:none;user-select:none}
+#stage.drag{cursor:grabbing}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#objs{position:absolute;inset:0;overflow:hidden}
+.planet,.node{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;
+  transform-origin:0 0;will-change:transform,opacity}
+
+/* ── planet ── */
+.planet{width:240px;height:240px}
+.orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 32% 28%,#fff8 0,var(--c1) 22%,var(--c2) 62%,#000 100%);
+  box-shadow:0 0 60px 6px color-mix(in srgb,var(--c1) 45%,transparent),inset -30px -40px 70px #000c}
+.orb::before{content:"";position:absolute;inset:-50%;opacity:.35;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(-18deg,transparent 0 14px,#fff3 14px 22px,transparent 22px 40px);
+  animation:spin 26s linear infinite}
+.orb img{width:100%;height:100%;object-fit:cover;opacity:.85;mix-blend-mode:luminosity}
+.ring{position:absolute;left:-28%;right:-28%;top:42%;height:16%;border-radius:50%;pointer-events:none;
+  border:2px solid color-mix(in srgb,var(--c1) 70%,transparent);transform:rotate(-14deg);
+  box-shadow:0 0 18px color-mix(in srgb,var(--c1) 50%,transparent)}
+.lbl{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);white-space:nowrap;
+  font:600 15px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.lbl small{display:block;margin-top:8px;font-size:11px;color:var(--muted);letter-spacing:.1em}
+@keyframes spin{to{transform:translateX(25%)}}
+
+/* ── project node: screenshot or folder ── */
+.node{width:200px;text-align:left}
+.thumb{display:block;aspect-ratio:16/10;border-radius:12px;overflow:hidden;position:relative;
+  border:1px solid color-mix(in srgb,var(--c1) 55%,transparent);background:#0b0b14;
+  box-shadow:0 0 0 0 transparent;transition:box-shadow .3s,transform .3s,border-color .3s}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.thumb .n{position:absolute;right:8px;bottom:8px;font:600 10px/1 var(--mono);padding:5px 7px;border-radius:99px;background:#000b}
+.folder{position:absolute;inset:18% 22% 14%;border-radius:4px 10px 10px 10px;
+  background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 10px 0 #ffffff22}
+.folder::before{content:"";position:absolute;left:0;top:-12%;width:42%;height:16%;border-radius:6px 6px 0 0;background:var(--c1)}
+.folder b{position:absolute;inset:0;display:grid;place-items:center;font:700 26px/1 var(--sans);color:#05050acc}
+.nm{display:block;margin-top:10px;font:600 15px/1.2 var(--sans)}
+.yr{display:block;margin-top:4px;font:500 11px/1 var(--mono);color:var(--muted);letter-spacing:.06em}
+.node:hover .thumb,.node:focus-visible .thumb{transform:translateY(-4px);border-color:var(--c1);
+  box-shadow:0 10px 40px -6px color-mix(in srgb,var(--c1) 70%,transparent)}
+
+/* ── chrome ── */
+.bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:18px 24px;font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;pointer-events:none;z-index:5}
+.bar .r{display:flex;gap:8px}
+.pill{pointer-events:auto;text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:99px;
+  background:#0008;backdrop-filter:blur(8px);cursor:pointer;font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.pill:hover{border-color:var(--accent)}
+.nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:6px;z-index:5;
+  padding:6px;border:1px solid var(--line);border-radius:99px;background:#0009;backdrop-filter:blur(10px);max-width:calc(100vw - 24px);overflow-x:auto}
+.nav button{border:0;background:none;color:var(--muted);font:600 11px/1 var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;padding:10px 12px;border-radius:99px;cursor:pointer;white-space:nowrap;min-height:36px}
+.nav button[aria-current="true"]{background:var(--c1);color:#05050a}
+.hint{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font:500 12px/1.4 var(--mono);color:var(--muted);letter-spacing:.08em;text-align:center;transition:opacity .6s}
+
+/* ── zone caption (project zones) + panel (home / stack / contact) ── */
+.cap,.panel{position:fixed;z-index:4;opacity:0;visibility:hidden;transition:opacity .45s,transform .45s,visibility 0s .45s}
+.cap.on,.panel.on{opacity:1;visibility:visible;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.cap{left:24px;top:76px;width:min(340px,calc(100vw - 48px));transform:translateX(-20px)}
+.cap.on{transform:none}
+.panel{right:clamp(16px,4vw,56px);top:50%;width:min(460px,calc(100vw - 32px));max-height:76vh;overflow:auto;
+  padding:28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#ffffff0d,#ffffff03);
+  backdrop-filter:blur(14px);transform:translate(40px,-50%)}
+.panel.on{transform:translate(0,-50%)}
+.kick{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--c1)}
+.cap h2,.panel h2{font-size:34px;line-height:1.05;margin:12px 0 10px;letter-spacing:-.01em}
+.cap p,.panel p{color:var(--muted);line-height:1.6;margin:0 0 16px;font-size:15px}
+.cap ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip,.cap ul button{font:500 11px/1 var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:#0006}
+.cap ul button{cursor:pointer;min-height:32px}.cap ul button:hover{border-color:var(--c1);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.stackg b{display:block;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;text-decoration:none;
+  font:600 13px/1 var(--mono);border:1px solid var(--line);background:none;cursor:pointer}
+.btn.pri{background:var(--c1);color:#05050a;border-color:transparent}
+.portrait{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--c1);display:block;margin-bottom:14px}
+
+/* ── detail dialog ── */
+dialog{width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--line);border-radius:20px;
+  background:#0b0b12;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+dialog[open]{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.x{position:sticky;top:12px;float:right;margin:12px 12px 0 0;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:#000a;cursor:pointer;font-size:20px;z-index:2}
+.gal{padding:20px 20px 0}
+.gal .big{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:12px;display:block}
+.gal .row{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.gal .row button{flex:0 0 96px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:none}
+.gal .row button[aria-pressed="true"]{border-color:var(--c1)}
+.gal .row img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.hero{height:140px;margin:20px 20px 0;border-radius:12px;
+  background:radial-gradient(circle at 20% 30%,var(--c1),transparent 55%),radial-gradient(circle at 85% 80%,var(--c2),#0b0b12 70%)}
+.dbody{padding:24px 28px 32px;display:grid;grid-template-columns:1fr 240px;gap:28px}
+.dbody h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:10px 0 12px}
+.dbody .tl{font-size:17px;line-height:1.55;margin:0 0 20px}
+.sec{margin-bottom:20px}
+.sec h3{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c1);margin:0 0 8px}
+.sec p{color:#cfd0da;line-height:1.65;margin:0 0 8px;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 12px/1.3 var(--mono);margin-bottom:10px}
+.flow span{padding:6px 9px;border:1px solid var(--line);border-radius:8px}.flow i{color:var(--c1);font-style:normal}
+.side .chip{display:inline-block;margin:0 6px 6px 0}
+.side a{display:block;margin-bottom:8px}
+@media (max-width:760px){
+  .panel{top:auto;bottom:76px;right:16px;left:16px;width:auto;max-height:52vh;transform:translateY(30px)}
+  .panel.on{transform:none}
+  .cap{top:64px}.cap h2,.panel h2{font-size:24px}.cap p{display:none}
+  .hint{bottom:auto;top:64px}
+  .dbody{grid-template-columns:1fr;padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .orb::before{animation:none}
+  .cap,.panel,dialog[open]{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="sky"></canvas><div id="objs"></div></div>
+
+<div class="bar"><span id="who"></span>
+  <span class="r"><button class="pill" id="lang"></button><a class="pill" id="classic" href="index.html"></a></span></div>
+<div class="hint" id="hint"></div>
+<section class="cap" id="cap" aria-live="polite"></section>
+<section class="panel" id="panel" aria-live="polite"></section>
+<nav class="nav" id="nav"></nav>
+<dialog id="dlg"></dialog>
+
+<script src="assets/content.js"></script>
+<script>
+/* Project text comes from assets/content.js (shared with index.html). Only galaxy-specific bits live here. */
+const SS = 'assets/screenshots/';
+const SHOTS = {
+  senai: ['senai-landing.png','sec-giaiphap.png','sec-kientruc.png','sec-cachhoatdong.png','sec-trienkhai.png','senai-app-login.png'].map(f => SS + 'senai/' + f),
+  notarex: ['e25-admin-dashboard.png','e25-employee-dashboard.png','e25-employee-dossiers.png','e25-employee-documents.png','e25-document-templates.png','e25-employee-templates.png'].map(f => SS + 'Notarex/' + f),
+  akf: ['akf-farm-dashboard.png','akf-farm-zones.png','akf-farm-heatmap.png','akf-farm-kpi.png','akf-farm-calendar.png','akf-farm-processes.png','akf-farm-mobile-tasks.png','akf-farm-notifications.png','akf-farm-settings.png'].map(f => SS + 'akf-farm/' + f)
+};
+const UI = {
+  vi:{hint:'Lăn chuột để bay qua từng khu · Kéo thả để tới khu bạn muốn · Bấm vào dự án để xem chi tiết', classic:'Dạng danh sách', zone:'Khu', projects:'dự án', shots:'ảnh',
+      start:'Bắt đầu bay →', intro:n => `Thiên hà này có ${n} khu. Lăn chuột để bay qua lần lượt, hoặc kéo không gian về phía hành tinh bạn muốn ghé.`, close:'Đóng'},
+  en:{hint:'Scroll to fly through each zone · Drag to reach the one you want · Click a project for details', classic:'List view', zone:'Zone', projects:'projects', shots:'shots',
+      start:'Start flying →', intro:n => `This galaxy has ${n} zones. Scroll to fly through them in order, or drag space toward the planet you want to visit.`, close:'Close'}
+};
+const ZONES = [
+  {id:'home', c1:'#22d3ee', c2:'#155e75', img:'assets/portrait/nguyen-manh-hiep-portrait.jpg', kind:'home', vi:'Khởi đầu', en:'Start'},
+  {id:'agents', c1:'#a78bfa', c2:'#4c1d95', p:['smartsales','ely-finance'], vi:'AI Agents', en:'AI Agents',
+   dvi:'AI agent làm việc thật với khách hàng và dữ liệu: gọi tool, nhớ ngữ cảnh, có đường lui khi model lỗi.',
+   den:'AI agents doing real work with customers and data: calling tools, keeping context, falling back when a model fails.'},
+  {id:'realtime', c1:'#f472b6', c2:'#831843', p:['senai'], vi:'Real-time', en:'Real-time',
+   dvi:'Phiên dịch giọng nói theo thời gian thực. Top 3 chung cuộc Vietnam AI Innovation Challenge 2026.',
+   den:'Real-time speech interpretation. Top 3 overall at Vietnam AI Innovation Challenge 2026.'},
+  {id:'docs', c1:'#fbbf24', c2:'#78350f', p:['notarex'], vi:'Số hoá giấy tờ', en:'Paperwork',
+   dvi:'Từ ảnh chụp giấy tờ tới dữ liệu có cấu trúc, có người soát ở giữa.', den:'From a photo of a document to structured data, with a human review step.'},
+  {id:'auto', c1:'#34d399', c2:'#064e3b', p:['nutricos-saoke','nutricos-translator'], vi:'Tự động hoá', en:'Automation',
+   dvi:'Gỡ bỏ những việc nhập tay lặp lại hằng ngày cho đội kế toán và sale.', den:'Removing repetitive daily manual work for accounting and sales teams.'},
+  {id:'apps', c1:'#60a5fa', c2:'#1e3a8a', p:['akf','lexipet'], vi:'Ứng dụng', en:'Apps',
+   dvi:'Web, PWA và desktop app cho người dùng cuối.', den:'Web, PWA and desktop apps for end users.'},
+  {id:'stack', c1:'#fb923c', c2:'#7c2d12', kind:'stack', vi:'Tech stack', en:'Tech stack'},
+  {id:'contact', c1:'#e879f9', c2:'#701a75', kind:'contact', vi:'Liên hệ', en:'Contact'}
+];
+
+/* ── world ── */
+const N = ZONES.length, GAP = 1600, D = 900, NODE_DZ = 120;
+ZONES.forEach((z, i) => { const a = i * 1.25, r = i ? 520 : 0;
+  z.x = Math.cos(a) * r; z.y = Math.sin(a) * r * 0.6; z.z = -i * GAP; });
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+const sky = $('sky'), ctx = sky.getContext('2d'), stage = $('stage'), objs = $('objs');
+const cap = $('cap'), panel = $('panel'), nav = $('nav'), hint = $('hint'), dlg = $('dlg');
+let lang = localStorage.getItem('lang') === 'vi' ? 'vi' : 'en';   // same key and default as index.html
+const C = () => CONTENT[lang], proj = id => C().projects.find(p => p.id === id);
+
+let W, H, F, mobile;
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; mobile = W < 760;
+  F = Math.max(560, Math.min(W, 1300) * 0.75);
+  sky.width = W * dpr; sky.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize(); addEventListener('resize', resize);
+
+const hasPanel = z => !z.p;
+// where a parked planet sits on screen: beside the panel for text zones, centred (projects orbit it) otherwise
+const aim = z => hasPanel(z) ? (mobile ? {x: W / 2, y: H * 0.26} : {x: W * 0.32, y: H / 2}) : {x: W / 2, y: H * (mobile ? 0.5 : 0.52)};
+function camFor(i){
+  const z = ZONES[i], a = aim(z), k = D / F;
+  return {x: z.x - (a.x - W / 2) * k, y: z.y - (a.y - H / 2) * k, z: z.z + D};
+}
+const ease = f => f * f * (3 - 2 * f);
+function path(t){
+  const i = Math.min(Math.floor(t), N - 2), f = ease(t - i), A = camFor(i), B = camFor(i + 1);
+  return {x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, z: A.z + (B.z - A.z) * f};
+}
+// project nodes orbit their planet; laid out in screen terms so they fit any viewport
+function nodePos(z, k){
+  const n = z.p.length, s = (D - NODE_DZ) / F;
+  const rx = Math.min(W * 0.3, 400) * s, ry = Math.min(H * 0.3, 260) * s;
+  const a = ((mobile || n > 2) ? -Math.PI / 2 : 0) + k * 2 * Math.PI / n;
+  return {x: z.x + Math.cos(a) * rx, y: z.y + Math.sin(a) * ry, z: z.z + NODE_DZ};
+}
+
+/* ── stars ── */
+const STARS = Array.from({length: 1400}, () => ({
+  x: (Math.random() - .5) * 5200, y: (Math.random() - .5) * 3600,
+  z: 2000 - Math.random() * (N * GAP + 4000), b: .4 + Math.random() * .6, px: null, py: null}));
+
+/* ── DOM objects ── */
+function build(){
+  objs.innerHTML = ''; nav.innerHTML = '';
+  $('who').textContent = C().name; $('classic').textContent = UI[lang].classic + ' →';
+  $('lang').textContent = lang === 'vi' ? 'EN' : 'VI'; $('lang').setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt');
+  hint.textContent = UI[lang].hint; document.documentElement.lang = lang;
+  ZONES.forEach((z, i) => {
+    const b = document.createElement('button');
+    b.className = 'planet'; b.style.cssText = `--c1:${z.c1};--c2:${z.c2}`; b.dataset.go = i;
+    b.setAttribute('aria-label', z[lang]);
+    b.innerHTML = `<span class="orb">${z.img ? `<img src="${z.img}" alt="">` : ''}</span>${i % 2 ? '<span class="ring"></span>' : ''}
+      <span class="lbl">${esc(z[lang])}<small>${String(i).padStart(2, '0')} / ${String(N - 1).padStart(2, '0')}</small></span>`;
+    objs.appendChild(b); z.el = b;
+    z.nodes = (z.p || []).map((id, k) => {
+      const p = proj(id), shots = SHOTS[id] || [];
+      const n = document.createElement('button');
+      n.className = 'node'; n.style.cssText = `--c1:${z.c1};--c2:${z.c2}`; n.dataset.open = id;
+      n.innerHTML = `<span class="thumb">${shots.length
+          ? `<img src="${shots[0]}" alt="" loading="lazy"><span class="n">${shots.length} ${UI[lang].shots}</span>`
+          : `<span class="folder"><b>${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</b></span>`}</span>
+        <span class="nm">${esc(p.name)}</span><span class="yr">${esc(p.year)} · ${esc(p.stack.slice(0, 2).join(' · '))}</span>`;
+      objs.appendChild(n); return n;
+    });
+    const nb = document.createElement('button');
+    nb.textContent = z[lang]; nb.style.setProperty('--c1', z.c1); nb.onclick = () => go(i);
+    nav.appendChild(nb); z.nav = nb;
+  });
+  active = -2; shown = -1;
+}
+// keyboard Enter / Space on planets and nodes (mouse clicks go through the drag handler)
+objs.addEventListener('click', e => { if (e.detail === 0) act(e.target.closest('[data-go],[data-open]')); });
+function act(el){ if (!el) return; el.dataset.open ? openDetail(el.dataset.open) : go(+el.dataset.go); }
+$('lang').onclick = () => { lang = lang === 'vi' ? 'en' : 'vi'; localStorage.setItem('lang', lang); build(); };
+
+/* ── zone text ── */
+function render(i){
+  const z = ZONES[i], c = C(), u = UI[lang];
+  const vars = `--c1:${z.c1};--c2:${z.c2}`;
+  if (z.p) {
+    cap.style.cssText = vars;
+    cap.innerHTML = `<div class="kick">${u.zone} ${String(i).padStart(2, '0')} · ${z.p.length} ${u.projects}</div><h2>${esc(z[lang])}</h2>
+      <p>${esc(z['d' + lang])}</p><ul>${z.p.map(id => `<li><button data-open="${id}">${esc(proj(id).name)} ↗</button></li>`).join('')}</ul>`;
+    return;
+  }
+  let h;
+  if (z.kind === 'home') h = `<img class="portrait" src="${z.img}" alt="${esc(c.name)}"><div class="kick">${esc(c.heroKicker)}</div>
+    <h2>${esc(c.name)}</h2><p>${esc(c.tagline)}</p><p>${u.intro(N - 1)}</p>
+    <div class="btns"><button class="btn pri" data-go="1">${u.start}</button>
+    <a class="btn" href="assets/NguyenManhHiep_SE_CV.pdf" download>${esc(c.downloadCvEn)}</a>
+    <a class="btn" href="assets/NguyenManhHiep_SE_CV_VI.pdf" download>${esc(c.downloadCvVi)}</a></div>`;
+  else if (z.kind === 'stack') h = `<div class="kick">${u.zone} ${String(i).padStart(2, '0')}</div><h2>${esc(c.stackTitle)}</h2>` +
+    c.stack.map(g => `<div class="stackg"><b>${esc(g.label)}</b><div class="chips">${g.items.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>`).join('');
+  else h = `<div class="kick">${u.zone} ${String(i).padStart(2, '0')}</div><h2>${esc(c.contactCta)}</h2><p>${esc(c.contactSub)}</p>
+    <div class="btns"><a class="btn pri" href="mailto:${esc(c.email)}">${esc(c.email)}</a>
+    <a class="btn" href="https://${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></div>`;
+  panel.style.cssText = vars; panel.innerHTML = h; panel.scrollTop = 0;
+}
+cap.addEventListener('click', e => act(e.target.closest('[data-open]')));
+panel.addEventListener('click', e => act(e.target.closest('[data-go]')));
+
+/* ── project detail ── */
+function openDetail(id){
+  const p = proj(id), c = C(), z = ZONES.find(z => z.p && z.p.includes(id)), shots = SHOTS[id] || [];
+  const txt = t => t ? `<p>${esc(t)}</p>` : '';
+  const sec = (l, b) => b ? `<div class="sec"><h3>${esc(l)}</h3>${b}</div>` : '';
+  dlg.style.cssText = `--c1:${z.c1};--c2:${z.c2}`;
+  dlg.innerHTML = `<button class="x" aria-label="${UI[lang].close}">×</button>
+    ${shots.length ? `<div class="gal"><img class="big" src="${shots[0]}" alt="${esc(p.name)}">
+      ${shots.length > 1 ? `<div class="row">${shots.map((s, k) => `<button aria-pressed="${!k}" aria-label="${k + 1}"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`
+      : '<div class="hero"></div>'}
+    <div class="dbody"><div>
+      <div class="kick">${esc(z[lang])} · ${esc(p.year)}</div><h2>${esc(p.name)}</h2><p class="tl">${esc(p.tagline)}</p>
+      ${sec(c.lblProblem, txt(p.problem))}${sec(c.lblBuilt, txt(p.built) + txt(p.more))}
+      ${p.flow ? sec(p.flowLbl || c.lblAi, `<div class="flow">${p.flow.map(s => `<span>${esc(s)}</span>`).join('<i>→</i>')}</div>${txt(p.aiNote)}`) : ''}
+      ${sec(c.lblResult, txt(p.result))}
+    </div><aside class="side">
+      ${p.role ? sec(c.lblRole, p.role.map(r => `<span class="chip">${esc(r)}</span>`).join('')) : ''}
+      ${sec('Stack', p.stack.map(t => `<span class="chip">${esc(t)}</span>`).join(''))}
+      ${p.demo ? `<a class="btn pri" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(c.liveDemo)} ↗</a>` : ''}
+      ${p.github ? `<a class="btn" href="${esc(p.github)}" target="_blank" rel="noopener">${esc(c.viewCode)} ↗</a>` : `<span class="chip">${esc(c.privateRepo)}</span>`}
+    </aside></div>`;
+  dlg.showModal(); dlg.scrollTop = 0;
+}
+dlg.addEventListener('click', e => {
+  if (e.target === dlg || e.target.closest('.x')) return dlg.close();   // backdrop or ×
+  const t = e.target.closest('.row button'); if (!t) return;
+  dlg.querySelector('.big').src = t.querySelector('img').src;
+  dlg.querySelectorAll('.row button').forEach(b => b.setAttribute('aria-pressed', b === t));
+});
+
+/* ── camera control ── */
+let targetT = 0, pan = {x: 0, y: 0}, cam, active = -2, shown = -1;
+function go(i){ targetT = Math.max(0, Math.min(N - 1, i)); pan = {x: 0, y: 0}; }
+
+let snapTimer;
+addEventListener('wheel', e => {
+  if (dlg.open) return;
+  const p = e.target.closest && e.target.closest('.panel');
+  if (p && ((e.deltaY > 0 && p.scrollTop + p.clientHeight < p.scrollHeight - 1) || (e.deltaY < 0 && p.scrollTop > 0))) return;
+  const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+  targetT = Math.max(0, Math.min(N - 1, targetT + dy * 0.0012)); pan = {x: 0, y: 0};
+  clearTimeout(snapTimer); snapTimer = setTimeout(() => go(Math.round(targetT)), 220);
+  hint.style.opacity = 0;
+}, {passive: true});
+addEventListener('keydown', e => {
+  if (dlg.open || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (['ArrowDown','ArrowRight','PageDown'].includes(e.key)) { go(Math.round(targetT) + 1); e.preventDefault(); }
+  if (['ArrowUp','ArrowLeft','PageUp'].includes(e.key)) { go(Math.round(targetT) - 1); e.preventDefault(); }
+});
+
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  drag = {x: e.clientX, y: e.clientY, moved: 0, hit: e.target.closest('[data-go],[data-open]')};
+  stage.setPointerCapture(e.pointerId); stage.classList.add('drag');
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, k = D / F * 1.3;
+  drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  pan.x -= dx * k; pan.y -= dy * k;
+  if (drag.moved > 6) hint.style.opacity = 0;
+});
+function endDrag(){
+  if (!drag) return;
+  stage.classList.remove('drag');
+  if (drag.moved < 6 && drag.hit) act(drag.hit);
+  else if (drag.moved < 80) go(Math.round(targetT));
+  else {   // fly to the planet that ended up closest to where a parked planet would sit
+    let best = Math.round(targetT), bd = Infinity;
+    ZONES.forEach((z, i) => {
+      const dz = cam.z - z.z; if (dz < 100) return;
+      const s = F / dz, a = aim(z), d = Math.hypot(W / 2 + (z.x - cam.x) * s - a.x, H / 2 + (z.y - cam.y) * s - a.y);
+      if (d < bd) { bd = d; best = i; }
+    });
+    go(best);
+  }
+  drag = null;
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+/* ── frame ── */
+const proj3 = p => { const dz = cam.z - p.z, s = F / dz; return {x: W / 2 + (p.x - cam.x) * s, y: H / 2 + (p.y - cam.y) * s, s, dz}; };
+function line(a, b, color, width, dash){
+  const near = cam.z - 40;                                // clip the part behind the camera
+  if (a.z > near && b.z > near) return;
+  if (a.z > near || b.z > near) {
+    const [p, q] = a.z > near ? [a, b] : [b, a], t = (near - q.z) / (p.z - q.z);
+    const m = {x: q.x + (p.x - q.x) * t, y: q.y + (p.y - q.y) * t, z: near};
+    a = q; b = m;
+  }
+  const A = proj3(a), B = proj3(b);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+}
+function place(el, p, worldW, baseW, fadeFar){
+  const q = proj3(p);
+  if (q.dz < 60) { el.style.opacity = 0; el.style.pointerEvents = 'none'; return q; }
+  const op = Math.min(1, (q.dz - 60) / 300) * Math.min(1, Math.max(0, (fadeFar - q.dz) / (fadeFar * 0.45)));
+  el.style.transform = `translate(${q.x}px,${q.y}px) scale(${worldW * q.s / baseW}) translate(-50%,-50%)`;
+  el.style.opacity = op; el.style.pointerEvents = op > .3 ? 'auto' : 'none'; el.style.zIndex = Math.round(20000 - q.dz);
+  return q;
+}
+let dashT = 0;
+function frame(){
+  const t = path(targetT), k = REDUCE ? 1 : (drag ? 0.18 : 0.065);
+  cam.x += (t.x + pan.x - cam.x) * k; cam.y += (t.y + pan.y - cam.y) * k; cam.z += (t.z - cam.z) * k;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const z of ZONES) {                                // nebula behind each zone
+    const q = proj3({x: z.x, y: z.y, z: z.z - 500}); if (q.dz < 50) continue;
+    const r = 1500 * q.s, g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+    g.addColorStop(0, z.c1 + '22'); g.addColorStop(1, z.c1 + '00');
+    ctx.fillStyle = g; ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2);
+  }
+  for (const s of STARS) {                                // stars, streaking while flying
+    const dz = cam.z - s.z; if (dz < 5) { s.px = null; continue; }
+    const q = proj3(s);
+    if (q.x < -50 || q.x > W + 50 || q.y < -50 || q.y > H + 50) { s.px = null; continue; }
+    const r = Math.min(2.4, 2.6 * q.s + .3), al = Math.min(1, s.b * (q.s * 3 + .15)), d = s.px === null ? 0 : Math.hypot(q.x - s.px, q.y - s.py);
+    ctx.strokeStyle = ctx.fillStyle = `rgba(220,235,255,${al})`;
+    if (!REDUCE && d > 1.5 && d < 120) { ctx.setLineDash([]); ctx.lineWidth = r; ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(q.x, q.y, r / 2, 0, 7); ctx.fill(); }
+    s.px = q.x; s.py = q.y;
+  }
+  // constellation: planet → next planet, planet → its projects (dashes drift outward)
+  if (!REDUCE) dashT -= 0.6;
+  ctx.lineDashOffset = dashT;
+  for (let i = 0; i < N - 1; i++) line(ZONES[i], ZONES[i + 1], ZONES[i].c1 + '55', 1.2, [2, 10]);
+  ctx.globalCompositeOperation = 'source-over';
+
+  let near = -1;
+  ZONES.forEach((z, i) => {
+    const q = place(z.el, z, 260, 240, 9000);
+    (z.p || []).forEach((id, k) => {
+      const p = nodePos(z, k), qn = place(z.nodes[k], p, 170, 200, 4500);
+      if (qn.dz > 60 && q.dz > 60) line(z, p, z.c1 + 'aa', 1.4, [6, 8]);
+    });
+    if (q.dz > 60 && Math.abs(q.dz - D) < 300 && Math.hypot(q.x - aim(z).x, q.y - aim(z).y) < 180) near = i;
+  });
+  ctx.setLineDash([]);
+
+  if (near !== active) {
+    active = near;
+    cap.classList.remove('on'); panel.classList.remove('on');
+    if (active >= 0) {
+      if (active !== shown) { render(active); shown = active; }
+      (ZONES[active].p ? cap : panel).classList.add('on');
+    }
+    ZONES.forEach((z, i) => z.nav.setAttribute('aria-current', i === active));
+  }
+  requestAnimationFrame(frame);
+}
+build(); cam = {...camFor(0)}; frame();
+</script>
+</body>
+</html>
