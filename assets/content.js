@@ -20,11 +20,12 @@ const AWARD = {
 
 /* Tech-stack logos: Simple Icons (CC0, simpleicons.org), self-hosted in assets/icons/.
    Key = the exact item text in CONTENT[lang].stack (same in both languages).
-   Value = [file, colour]: brand colour, except near-black marks (Next.js, MariaDB, SQLite)
-   which are lightened so they read on the dark background. Items without a real logo
+   Value = [file, colour]: brand colour, except near-black marks (Next.js, MariaDB, SQLite
+   and OpenAI) which are lightened so they read on the dark background. Items without a real logo
    stay text chips. */
 const ICON = {
   'Claude / Claude Code': ['claude', '#D97757'],
+  'ChatGPT': ['openai', '#E8E8EA'],
   'Gemini': ['googlegemini', '#8E75B2'],
   'TypeScript': ['typescript', '#3178C6'],
   'React': ['react', '#61DAFB'],
