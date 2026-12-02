@@ -172,10 +172,9 @@ const CONTENT = {
     ],
 
     about:[
-      'Tôi nhận một sản phẩm từ ý tưởng ban đầu và đưa nó tới lúc vận hành thật: phân tích yêu cầu, thiết kế kiến trúc, làm backend và frontend, triển khai lên server và theo dõi hệ thống.',
-      'Tôi làm chủ yếu với Next.js, React, TypeScript ở frontend; FastAPI, Node.js ở backend; PostgreSQL, Redis cho dữ liệu; Docker, GitHub Actions cho triển khai; và gắn LLM, AI agent vào quy trình nghiệp vụ.',
-      'Tôi chú trọng để hệ thống chạy ổn định khi có người dùng thật: API rõ ràng, dữ liệu nhất quán, có dự phòng khi một phần gặp lỗi, và test tự động đủ tin cậy cho mỗi lần cập nhật.',
-      'Ngoài công việc, tôi mê thiên văn học. Vì vậy nền của trang này là bầu trời thật, dựng từ dữ liệu của tàu Gaia và danh mục sao HYG.'
+      "Nền trời sao bạn đang thấy trên trang này được dựng từ dữ liệu thật của tàu Gaia và danh mục sao HYG. Tôi mê thiên văn học, có lẽ vì thích cách những hệ thống khổng lồ vận hành chính xác và bền bỉ theo quy luật.",
+      "Làm phần mềm, tôi cũng theo cách nghĩ đó. Tôi nhận một sản phẩm từ ý tưởng ban đầu và đi cùng nó tới lúc vận hành thực tế: phân tích yêu cầu, thiết kế kiến trúc, code cả frontend lẫn backend, triển khai lên server, rồi gắn LLM và AI agent vào những chỗ giúp quy trình chạy gọn hơn.",
+      "Với tôi, một hệ thống tốt là hệ thống chạy ổn định khi có người dùng thật: API rõ ràng, dữ liệu nhất quán, có đường lùi khi sự cố xảy ra và có test tự động đủ tin cậy cho mỗi lần cập nhật."
     ]
   },
 
@@ -305,10 +304,9 @@ const CONTENT = {
     ],
 
     about:[
-      'I take a product from the first idea to day-to-day operation: analysing requirements, designing the architecture, building the backend and frontend, deploying to servers and monitoring the system.',
-      'I work mainly with Next.js, React and TypeScript on the frontend; FastAPI and Node.js on the backend; PostgreSQL and Redis for data; Docker and GitHub Actions for deployment; and I build LLM features and AI agents into business workflows.',
-      'I focus on what keeps a system stable once real users arrive: clear APIs, consistent data, a fallback when a part fails, and automated tests reliable enough for every update.',
-      'Outside work, I love astronomy. That is why the background of this page is the real sky, built from the Gaia mission\'s data and the HYG star catalogue.'
+      "The night sky behind this page is built from real data: ESA's Gaia mission and the HYG star catalog. I love astronomy, probably because I like how huge systems run precisely and steadily by their own laws.",
+      "I build software the same way. I take a product from initial idea to production: gathering requirements, designing the architecture, writing both frontend and backend, deploying to servers, and adding LLMs and AI agents where they make a workflow simpler.",
+      "To me, a good system is one that stays stable with real users: clear APIs, consistent data, solid fallbacks when something breaks, and automated tests I can trust on every release."
     ]
   }
 };
