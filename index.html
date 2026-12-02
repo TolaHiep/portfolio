@@ -57,13 +57,8 @@ section{scroll-margin-top:84px}
 #space{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block;opacity:0;transition:opacity .8s}
 html.no-space #space{display:none}
 
-/* cursor glow (pointer:fine only, toggled by JS) */
-#glow{position:fixed;top:0;left:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;
-  background:radial-gradient(circle,rgba(112,66,248,.16),rgba(34,211,238,.07) 40%,transparent 62%);
-  pointer-events:none;z-index:2;mix-blend-mode:screen;will-change:transform;opacity:0;transition:opacity .4s}
 html.calm{scroll-behavior:auto}
 html.calm *{transition:none!important;animation:none!important}
-html.calm #glow{display:none}
 
 /* ─── open: content straight on the sky, no card edge (a soft shade + text shadow for legibility) ─── */
 .open{position:relative;isolation:isolate;text-shadow:0 1px 12px rgba(3,0,20,.95),0 0 2px rgba(3,0,20,.8)}
@@ -465,7 +460,6 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
-<div id="glow" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="sparkle" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M5 4a.75.75 0 0 1 .738.616l.252 1.388A1.25 1.25 0 0 0 6.996 7.01l1.388.252a.75.75 0 0 1 0 1.476l-1.388.252A1.25 1.25 0 0 0 5.99 9.996l-.252 1.388a.75.75 0 0 1-1.476 0L4.01 9.996A1.25 1.25 0 0 0 3.004 8.99l-1.388-.252a.75.75 0 0 1 0-1.476l1.388-.252A1.25 1.25 0 0 0 4.01 6.004l.252-1.388A.75.75 0 0 1 5 4ZM12 1a.75.75 0 0 1 .721.544l.195.682c.118.415.443.74.858.858l.682.195a.75.75 0 0 1 0 1.442l-.682.195a1.25 1.25 0 0 0-.858.858l-.195.682a.75.75 0 0 1-1.442 0l-.195-.682a1.25 1.25 0 0 0-.858-.858l-.682-.195a.75.75 0 0 1 0-1.442l.682-.195a1.25 1.25 0 0 0 .858-.858l.195-.682A.75.75 0 0 1 12 1ZM10 11a.75.75 0 0 1 .728.568.968.968 0 0 0 .704.704.75.75 0 0 1 0 1.456.968.968 0 0 0-.704.704.75.75 0 0 1-1.456 0 .968.968 0 0 0-.704-.704.75.75 0 0 1 0-1.456.968.968 0 0 0 .704-.704A.75.75 0 0 1 10 11Z"/></symbol>
 </svg>
@@ -589,8 +583,9 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 <footer class="credits">Sky: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · Stars: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG Database v4.1</a> (CC BY-SA 4.0) · Milky Way: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
-<script src="assets/content.js"></script>
-<script type="module" src="assets/space.js"></script>
+<script src="assets/content.js?v=20261203b"></script>
+<!-- bump ?v= on every release of these files (and the import in space.js): Pages caches them 10 min -->
+<script type="module" src="assets/space.js?v=20261203b"></script>
 <script>
 
 /* The prompt rules below are quoted (condensed) from the real source in
@@ -927,14 +922,16 @@ function glide(run, to, dur) {
     requestAnimationFrame(step);
   });
 }
+const sectionTop = id => id === 'top' ? 0 : Math.min(document.documentElement.scrollHeight - innerHeight,
+  document.getElementById(id).getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.getElementById(id)).scrollMarginTop) || 0));
+const glideTime = d => Math.min(2000, Math.max(1400, Math.abs(d) * 2));
 async function tour() {
-  const run = ++tourRun, end = () => document.documentElement.scrollHeight - innerHeight;
+  const run = ++tourRun;
   const pause = ms => new Promise(res => setTimeout(() => res(run === tourRun), ms));
   tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStop;
   for (const id of ['top', 'about', 'work', 'awards', 'stack', 'contact']) {
-    const el = document.getElementById(id);
-    const to = id === 'top' ? 0 : Math.min(end(), el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
-    if (!await glide(run, to, Math.min(2000, Math.max(1400, Math.abs(to - scrollY) * 2)))) return;
+    const to = sectionTop(id);
+    if (!await glide(run, to, glideTime(to - scrollY))) return;
     if (!await pause(2000)) return;                                   // a short stop at each section
   }
   stopTour();
@@ -944,19 +941,23 @@ function stopTour() {
   tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStart;
 }
 tourBtn.addEventListener('click', () => tourBtn.getAttribute('aria-pressed') === 'true' ? stopTour() : tour());
-['wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); }, { passive: true }));
+['wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); else tourRun++; }, { passive: true }));
+// menu, CTA and footer links to a section: one glide there (the tour's pace) instead of a jump
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href').slice(1);
+  if (!id || !document.getElementById(id) || REDUCE || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  if (tourBtn.getAttribute('aria-pressed') === 'true') stopTour();
+  const to = sectionTop(id);
+  glide(++tourRun, to, glideTime(to - scrollY));
+  history.replaceState(null, '', '#' + id);
+});
 addEventListener('keydown', e => { if (e.target !== tourBtn && tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); });
 
-// interactions bound once (glow + magnetic buttons are on static markup)
+// interactions bound once (magnetic buttons are on static markup)
 function initInteractions() {
   if (!hasGSAP || REDUCE) return;
   if (FINE) {
-    const glow = document.getElementById('glow');
-    glow.style.opacity = 1;
-    const xTo = gsap.quickTo(glow, 'x', { duration: 0.5, ease: 'power3' });
-    const yTo = gsap.quickTo(glow, 'y', { duration: 0.5, ease: 'power3' });
-    window.addEventListener('pointermove', e => { xTo(e.clientX); yTo(e.clientY); });
-
     document.querySelectorAll('[data-magnet]').forEach(el => {
       el.addEventListener('pointermove', e => {
         const r = el.getBoundingClientRect();
