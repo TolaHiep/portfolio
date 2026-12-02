@@ -234,8 +234,11 @@ const warpVS = `
   varying float vA;
   void main() {
     vec3 p = mod(position - uOffset + uL * 0.5, uL) - uL * 0.5;     // wrap around the camera
-    p -= uVel * aEnd;                                                // tail of the streak trails behind
     float d = length(p);
+    // tail of the streak trails behind, never longer than half the star's distance (a near star's tail would
+    // otherwise swing behind the camera and the line would fold across the screen)
+    float vl = length(uVel);
+    p -= uVel * aEnd * min(1.0, d * 0.5 / max(vl, 1e-3));
     vA = aB * smoothstep(uL * 0.5, uL * 0.2, d) * smoothstep(1.0, 6.0, d);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -269,7 +272,7 @@ function updateWarp(dt) {
   if (!warpPrimed) { warpPrevCam.copy(camPos); warpPrimed = true; }
   // scroll speed in px/s, eased so a flick decays into a glide
   const sy = scrollY, v = dt > 0 ? (sy - warpPrevY) / dt : 0; warpPrevY = sy;
-  warpSpeed += (Math.max(-6000, Math.min(6000, v)) - warpSpeed) * Math.min(1, dt * 6);
+  warpSpeed += (Math.max(-6000, Math.min(6000, v)) - warpSpeed) * Math.min(1, dt * 3.5);   // eased: streaks grow and fade, no snap
   warpDir.copy(camLook).sub(camPos).normalize();
   // distance flown this frame: the camera's own move (amplified) plus forward travel from the scroll
   warpStep.copy(camPos).sub(warpPrevCam).multiplyScalar(0.7).addScaledVector(warpDir, warpSpeed * 0.06 * dt);
