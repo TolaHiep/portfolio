@@ -61,7 +61,7 @@ const CONTENT = {
     ctaWork:'Xem dự án', downloadCv:'Tải CV', downloadCvEn:'CV EN', downloadCvVi:'CV VI', viewCode:'Mã nguồn', liveDemo:'Bản chạy thật',
     awardsTitle:'Thành tích', workTitle:'Dự án',
     stackTitle:'Tôi làm việc với gì', mapHint:'✦ Mỗi ngôi sao là một dự án. Rê chuột để xem nhanh, bấm vào sao để mở chi tiết.', tourStart:'Tự tham quan', tourStop:'Dừng tham quan', skyHint:'Rê chuột vào một ngôi sao sáng trên nền để xem tên và khoảng cách.', stackSub:'Từ ý tưởng tới server, làm trọn từng phần', stackAlso:'Và', aboutTitle:'Về tôi',
-    lblMore:'Chi tiết kỹ thuật', lblProblem:'Vấn đề', lblBuilt:'Tôi đã xây gì', lblAi:'AI nằm ở đâu trong hệ thống', lblRole:'Việc tôi làm', lblResult:'Kết quả', lblDetail:'Xem chi tiết', lblStack:'Công nghệ', lblClose:'Đóng',
+    lblMore:'Chi tiết kỹ thuật', lblProblem:'Vấn đề', lblBuilt:'Tôi đã xây gì', lblAi:'AI nằm ở đâu trong hệ thống', lblRole:'Việc tôi làm', lblResult:'Kết quả', lblSolution:'Giải pháp', lblFull:'Đọc chi tiết kỹ thuật', lblDetail:'Xem chi tiết', lblStack:'Công nghệ', lblClose:'Đóng',
     privateRepo:'Mã nguồn riêng tư',
     countFmt:n => n + ' dự án',
     eduSchool:'Đại học Bách khoa Hà Nội (HUST)',
@@ -71,7 +71,7 @@ const CONTENT = {
     contactSub:'Tôi đang tìm vị trí Full-stack AI Engineer, Software Engineer hoặc AI Application / AI Agent Engineer, nơi tôi được tham gia từ thiết kế kỹ thuật tới triển khai và vận hành sản phẩm.',
 
     projects:[
-      {id:'smartsales', name:'SmartSale', year:'2026',
+      {id:'smartsales', sum:["Shop nhỏ phải mở năm sáu công cụ cho chat, đơn và cuộc gọi, nên thông tin khách rải rác, trả lời chậm và dễ trùng đơn.", "7 module Node.js trên một PostgreSQL, dùng chung đăng nhập và giao diện. Một AI gateway nhiều nhà cung cấp gợi ý câu trả lời, chấm cuộc gọi và tự quản lý Trang Facebook của shop.", "Nhân viên làm việc trên một màn hình với một hồ sơ khách. Mỗi shop chạy riêng trong Docker trên tên miền con, và CI chạy test mọi module trước mỗi lần deploy."], name:'SmartSale', year:'2026',
        tagline:'Phần mềm bán hàng cho shop nhỏ ở Việt Nam, gom chat Zalo, đơn hàng, cuộc gọi và livestream vào một chỗ, có AI gợi ý câu trả lời và chấm chất lượng cuộc gọi.',
        problem:'Shop nhỏ bán qua Zalo, Facebook và livestream thường phải mở năm sáu công cụ: chat một nơi, đơn trong Excel, gọi bằng điện thoại riêng. Thông tin về một khách vì thế nằm rải rác, nhân viên trả lời chậm và dễ tạo trùng đơn.',
        built:'SmartSale gồm 7 module Node.js trên một cơ sở dữ liệu PostgreSQL: mỗi module chỉ ghi vào schema của mình nhưng đọc được schema của module khác bằng JOIN, nhờ vậy hồ sơ khách gom đủ đơn, chat và cuộc gọi. Các module dùng chung một lần đăng nhập và một khung giao diện. Zalo cá nhân kết nối qua một CLI tôi viết trên thư viện mã nguồn mở zca-js.',
@@ -83,7 +83,7 @@ const CONTENT = {
        stack:['Node.js','Express','PostgreSQL + pgvector','Redis','Socket.IO','Docker Compose','zca-js','AI gateway (Gemini, OpenAI, Groq…)','RAG','AI agent (tool calling)','Meta Graph API','SIP qua WebRTC'],
        demo:'https://smartsale.top', github:null},
 
-      {id:'nutricos-saoke', name:'Sao kê quảng cáo tự động', year:'2026',
+      {id:'nutricos-saoke', sum:["Mỗi ngày kế toán chép tay chi phí của hàng trăm chiến dịch Meta vào file sao kê, rồi đối soát và nhập lại lên POS.", "App Windows và bảng điều khiển trên Google Sheets lấy chi phí từ Meta, đọc tên chiến dịch rồi điền đúng tab, đúng dòng. Dòng chưa chắc được tô vàng kèm lý do.", "Kế toán chỉ bấm Điền rồi duyệt các dòng vàng, tiết kiệm khoảng 3 giờ điền tay mỗi ngày."], name:'Sao kê quảng cáo tự động', year:'2026',
        tagline:'Tự điền chi phí quảng cáo Meta hằng ngày vào file sao kê của kế toán, đối soát rồi đẩy lên POS, cho một nhóm thương hiệu thương mại điện tử (Nutricos).',
        problem:'Mỗi ngày kế toán phải lọc chi phí của hàng trăm chiến dịch Meta trên hàng chục tài khoản quảng cáo, chép tay vào từng tab sản phẩm của nhiều file sao kê, rồi so với file của bên cho thuê tài khoản và nhập lại lên POS. Làm tay dễ ghi trùng, nhầm tài khoản hoặc thiếu số.',
        built:'Tôi làm một app Windows (giao diện WinForms gọi lõi Node.js) và một bảng điều khiển ngay trên Google Sheets, chạy bằng tài khoản của phòng kế toán. Hệ thống lấy chi phí từ Meta Marketing API, đọc tên chiến dịch ra thương hiệu, sản phẩm, mã marketer và thị trường, rồi điền vào đúng tab, đúng dòng trong file sao kê. Dòng nào chưa chắc vẫn được điền nhưng tô vàng kèm lý do để kế toán xem.',
@@ -94,7 +94,7 @@ const CONTENT = {
        result:'Kế toán chỉ bấm Điền rồi duyệt các dòng tô vàng: tiết kiệm khoảng 3 giờ điền tay mỗi ngày, và điền lại được nhiều ngày cũ trong một lần chạy. Hệ thống chạy trên tài khoản kế toán, kèm hướng dẫn sử dụng, báo cáo sản phẩm và tài liệu kỹ thuật để người khác tiếp quản.',
        stack:['Node.js','Google Apps Script','Google Sheets API','Meta Marketing API','Pancake POS API','Google OAuth','C# WinForms'],
        demo:null, github:null},
-      {id:'nutricos-translator', name:'Pancake Translator', year:'2026',
+      {id:'nutricos-translator', sum:["Sale không đọc được tin chữ và voice tiếng Khmer của khách. Bản cũ hay nghe sai và để khóa AI ngay trên máy nhân viên.", "Extension Chrome gắn nút Dịch dưới mỗi tin. Một Cloudflare Worker giữ khóa AI, gọi model và gửi bản dịch cho đội dịch trên Telegram kiểm chứng.", "Sale có bản dịch ngay dưới tin của khách mà không rời Pancake. Khóa một mã là người đó dừng dùng ngay."], name:'Pancake Translator', year:'2026',
        tagline:'Extension Chrome giúp nhân viên Sale trên Pancake dịch tin nhắn chữ và voice của khách nước ngoài sang tiếng Việt, dịch ngược câu trả lời, và gửi bản dịch cho đội dịch trên Telegram kiểm chứng (Nutricos).',
        problem:'Sale nhận tin chữ và voice của khách nước ngoài, chủ yếu tiếng Khmer, nhưng không đọc được. Bản extension cũ để AI vừa nghe vừa dịch nên hay nghe sai lời gốc, lại giữ khóa AI ngay trên máy từng nhân viên nên không khóa được người đã nghỉ.',
        built:'Tôi viết lại từ đầu thành hai phần. Extension Chrome (Manifest V3, JavaScript thuần, không bước build) gắn nút Dịch dưới mỗi tin của khách, tải voice và chuyển sang MP3 khi Telegram không phát được. Một Cloudflare Worker với D1 giữ toàn bộ khóa AI và token Telegram (mã hóa AES-GCM), gọi model thay cho extension, gửi bản dịch vào nhóm Telegram và nhận phản hồi của dịch viên qua webhook.',
@@ -104,7 +104,7 @@ const CONTENT = {
        result:'Khóa AI không còn nằm trên máy Sale, quản trị khóa một mã là người đó dừng dùng ngay. Sale có bản dịch tiếng Việt ngay dưới tin của khách và lấy được bản đã được dịch viên kiểm chứng mà không rời Pancake.',
        stack:['JavaScript','Chrome Extension MV3','Cloudflare Workers','Cloudflare D1','Gemini (Vertex AI)','ElevenLabs','Telegram Bot API','GitHub Actions'],
        demo:null, github:null},
-      {id:'senai', name:'SenAI', year:'2026',
+      {id:'senai', sum:["Họp song ngữ phải chờ phiên dịch, biên bản làm tay, và nhiều tổ chức không được đưa nội dung họp lên cloud.", "Phòng họp LiveKit và Next.js, mỗi micro một pipeline nhận dạng và dịch riêng. Bản nháp hiện ngay, rồi LLM biên tập lại theo glossary. Chạy được on-premise.", "Cùng nhóm, từ repo trắng tới app.senai.online trong ba tuần. Bản dịch hiện khoảng 220ms sau khi người nói dứt câu."], name:'SenAI', year:'2026',
        tagline:'Phiên dịch cuộc họp đa ngôn ngữ theo thời gian thực (mặc định tiếng Việt và tiếng Anh), chạy được on-premise cho tổ chức cần giữ dữ liệu nội bộ hoặc qua API thương mại.',
        problem:'Họp song ngữ thì cả phòng phải chờ phiên dịch viên, và biên bản thường được tổng hợp tay sau đó. Nhiều tổ chức còn không được phép đưa nội dung họp lên cloud, nên hệ thống phải chạy được trên hạ tầng của chính họ.',
        built:'Tôi xây phòng họp trên LiveKit và toàn bộ ứng dụng Next.js 16 quanh nó. Quyết định chính là cho mỗi micro một pipeline nhận dạng và dịch riêng, nên tiếng của người này không lẫn sang người khác. Phụ đề hiện lên khi người nói còn đang nói; họp xong, transcript song ngữ, biên bản tóm tắt và bản Word/PDF được gửi qua email.',
@@ -116,7 +116,7 @@ const CONTENT = {
        stack:['Next.js 16','React 19','TypeScript','FastAPI','PostgreSQL + pgvector','LiveKit','vLLM','Soniox','ElevenLabs','Docker','Nginx'],
        demo:'https://app.senai.online', github:null},
 
-      {id:'notarex', name:'Notarex', year:'2026',
+      {id:'notarex', sum:["Nhân viên gõ tay vài chục trường từ ảnh giấy tờ sang biểu mẫu Word, và mỗi văn phòng lại dùng bộ mẫu riêng.", "Quản trị viên tải mẫu Word lên và khai báo từng trường. AI OCR trích dữ liệu theo prompt sinh từ cấu hình, nhân viên soát lại rồi xuất Word.", "Thêm loại giấy tờ mới chỉ cần cấu hình, không cần lập trình viên. Hàng đợi tự chạy lại job treo nên hồ sơ không bị kẹt."], name:'Notarex', year:'2026',
        tagline:'Số hoá quy trình xử lý hồ sơ công chứng: từ ảnh chụp giấy tờ tới biểu mẫu Word đã điền sẵn, có bước người soát ở giữa.',
        problem:'Hồ sơ đến văn phòng công chứng chủ yếu là bản scan hoặc ảnh chụp điện thoại. Nhân viên gõ tay vài chục trường mỗi bộ sang biểu mẫu Word, sai một chỗ là làm lại cả tờ. Mỗi văn phòng lại dùng bộ biểu mẫu riêng, nên hard-code danh sách trường thì sẽ vỡ ngay ở văn phòng thứ hai.',
        built:'Tôi thiết kế để người vận hành tự mở rộng được hệ thống, không cần lập trình viên. Quản trị viên tải file Word mẫu lên, hệ thống đọc ra các chỗ cần điền, rồi quản trị viên khai báo mỗi chỗ lấy từ loại giấy tờ nào. Nhân viên chỉ upload ảnh, soát lại dữ liệu trích ra trên màn hình, rồi xuất file Word sửa thẳng trong trình duyệt qua OnlyOffice. Ba vai trò được phân quyền theo văn phòng, nên mỗi văn phòng chỉ thấy hồ sơ của mình.',
@@ -127,7 +127,7 @@ const CONTENT = {
        stack:['Next.js 14','TypeScript','FastAPI','SQLAlchemy async','PostgreSQL 16','Celery','Redis','MinIO','OnlyOffice','Docker'],
        demo:null, github:null},
 
-      {id:'akf', name:'ASC Farm', year:'2026',
+      {id:'akf', sum:["Việc ngoài đồng được giao và xác nhận qua giấy, tin nhắn ở nơi sóng yếu, nên người quản lý không kiểm chứng được.", "Backend Frappe sinh việc theo từng bước và chia cho tổ trưởng. Người làm dùng PWA chụp ảnh hoàn thành kèm GPS, chạy được khi mất mạng.", "Mỗi việc hoàn thành có ảnh kèm GPS và watermark. Dữ liệu đồng bộ lại khi có sóng, không mất và không bị nhân đôi."], name:'ASC Farm', year:'2026',
        tagline:'Quản lý sản xuất nông trại cho hai nhóm người làm việc trong điều kiện rất khác nhau: web cho người quản lý, PWA cho người làm ngoài đồng.',
        problem:'Việc ngoài đồng là chuỗi bước phụ thuộc nhau, thường làm ở nơi sóng yếu. Giao việc và xác nhận việc đã làm đều qua giấy với tin nhắn, nên người quản lý không kiểm chứng được. Vì vậy app cho người làm phải dùng được khi mất mạng, và mỗi việc hoàn thành phải kèm bằng chứng.',
        built:'Tôi dựng backend Frappe v15 chạy headless làm engine sinh việc: việc được tạo theo bước, tần suất và điều kiện tiên quyết, rồi chia cho tổ trưởng theo tải hiện có. Người làm dùng PWA và chụp ảnh hoàn thành ngay trong app, kèm GPS và watermark. Khi mất sóng, dữ liệu vào một hàng đợi offline idempotent và đồng bộ lại khi có mạng, không mất và không bị nhân đôi. Người quản lý có bản đồ nhiệt ảnh vệ tinh, lịch, thông báo và SOP cho từng bước.',
@@ -137,7 +137,7 @@ const CONTENT = {
        stack:['React 18','Vite','TypeScript','Tailwind v4','Leaflet + Esri','Frappe v15','MariaDB','Redis','Docker Compose'],
        demo:null, github:'https://github.com/TolaHiep/asc-farm'},
 
-      {id:'lexipet', name:'LexiPet', year:'2026',
+      {id:'lexipet', sum:["Người đi làm hiếm khi tự mở app flashcard, trong khi ôn hiệu quả nhất là ôn đúng lúc sắp quên.", "App Tauri và Svelte với một chú pet trên màn hình, hỏi từ đến hạn ôn theo thuật toán FSRS. Dữ liệu nằm trong SQLite nên học offline.", "Ôn từ ngay trên màn hình làm việc, không cần mở app hay có mạng. Bản installer Windows đã đóng gói xong."], name:'LexiPet', year:'2026',
        tagline:'App desktop học từ vựng: một chú pet chạy trên màn hình, thỉnh thoảng hỏi bạn một từ sắp đến hạn ôn, rồi biến mất để bạn làm việc tiếp.',
        problem:'Người đi làm muốn học ngoại ngữ nhưng hiếm khi tự mở app flashcard. Ôn hiệu quả nhất là ôn đúng lúc sắp quên, từng câu ngắn rải trong ngày, nên app phải nhẹ, học được khi không có mạng và không cản chuột khi người dùng đang làm việc khác.',
        built:'Tôi xây app bằng Tauri 2 và Svelte 5. Cửa sổ pet trong suốt, luôn nằm trên cùng và cho chuột xuyên qua khi pet đang tự chơi; pet đi được qua nhiều màn hình có DPI khác nhau. Lịch ôn dùng thuật toán FSRS, dữ liệu nằm trong SQLite nên học hoàn toàn offline. App còn có engine luyện đề TOEIC và gói nội dung nhiều ngôn ngữ.',
@@ -148,7 +148,7 @@ const CONTENT = {
        stack:['Tauri 2','Svelte 5','TypeScript','SQLite','ts-fsrs','Supabase Edge Functions','Gemini API','Vitest'],
        demo:null, github:null},
 
-      {id:'ely-finance', name:'Ely Finance', year:'2026',
+      {id:'ely-finance', sum:["Người không rành tài chính bỏ app chi tiêu vì phải nhập tay, còn lời khuyên chung chung không khớp hoàn cảnh của họ.", "Bot Telegram viết bằng Python thuần trên Gemini function calling. Bot tự đọc biên lai Vietcombank, phỏng vấn để lập kế hoạch riêng, và mọi phép tính tiền nằm trong code.", "Chạy 24/7 trên một VM khoảng $12/tháng. Chi tiêu được ghi tự động, không trùng, và model không bao giờ tự cộng trừ."], name:'Ely Finance', year:'2026',
        tagline:'Trợ lý tài chính cá nhân trên Telegram cho người không rành tài chính: làm quen bằng một cuộc phỏng vấn, lập kế hoạch riêng cho từng người, tự ghi chi tiêu từ biên lai ngân hàng và mỗi tối hỏi lại các khoản trong ngày.',
        problem:'Người không rành tài chính thường bỏ app quản lý chi tiêu sau vài tuần vì phải tự nhập từng khoản, còn lời khuyên chung chung kiểu "để dành 20% thu nhập" không khớp với thu nhập, nợ và thói quen của họ. Trợ lý muốn có ích thì phải tự lấy dữ liệu, hiểu hoàn cảnh từng người và không bao giờ tính sai tiền.',
        built:'Tôi viết toàn bộ bằng Python 3.12, chỉ dùng thư viện chuẩn, không cài gói nào và không có bước build. Ba lớp dùng chung một sổ cái SQLite. Lớp sổ cái giữ mọi phép tính tiền: số tiền luôn là số nguyên VND, ngày và tháng tính theo giờ Việt Nam, tiền chuyển giữa các tài khoản của chính người dùng không bị tính là chi. Bot Telegram là vòng agent tôi tự viết trên Gemini function calling. Mỗi 10 phút, một job đọc email biên lai Vietcombank qua IMAP ở chế độ chỉ đọc và chống trùng theo số lệnh. Dashboard PWA mở sổ cái ở chế độ read-only và chỉ vào được qua Tailscale.',
@@ -193,7 +193,7 @@ const CONTENT = {
     ctaWork:'View work', downloadCv:'Download CV', downloadCvEn:'CV EN', downloadCvVi:'CV VI', viewCode:'Source', liveDemo:'Live site',
     awardsTitle:'Achievements', workTitle:'Selected work',
     stackTitle:'What I work with', mapHint:'✦ Each star is a project. Hover for a preview, click a star for the full story.', tourStart:'Take the tour', tourStop:'Stop the tour', skyHint:'Hover a bright star in the background to see its name and distance.', stackSub:'From idea to server, end to end', stackAlso:'Also', aboutTitle:'About',
-    lblMore:'Technical detail', lblProblem:'Problem', lblBuilt:'What I built', lblAi:'AI in the system', lblRole:'My role', lblResult:'Result', lblDetail:'View details', lblStack:'Stack', lblClose:'Close',
+    lblMore:'Technical detail', lblProblem:'Problem', lblBuilt:'What I built', lblAi:'AI in the system', lblRole:'My role', lblResult:'Result', lblSolution:'Solution', lblFull:'Read the technical detail', lblDetail:'View details', lblStack:'Stack', lblClose:'Close',
     privateRepo:'Private repository',
     countFmt:n => n + ' projects',
     eduSchool:'Hanoi University of Science and Technology (HUST)',
@@ -203,7 +203,7 @@ const CONTENT = {
     contactSub:'I\'m looking for Full-stack AI Engineer, Software Engineer or AI Application / AI Agent Engineer roles where I can work on a product from technical design through deployment and operations.',
 
     projects:[
-      {id:'smartsales', name:'SmartSale', year:'2026',
+      {id:'smartsales', sum:["Small shops juggle five or six tools for chats, orders and calls, so customer info is scattered, replies are slow and orders get duplicated.", "Seven Node.js modules on one PostgreSQL database, sharing one sign-in and one UI. A multi-provider AI gateway suggests replies, scores calls and runs the shop's Facebook Page.", "Staff work from one screen and one customer profile. Each shop runs in its own Docker stack on its own subdomain, and CI tests every module before each deploy."], name:'SmartSale', year:'2026',
        tagline:'Sales software for small Vietnamese shops that puts Zalo chat, orders, calls and livestream selling in one place, with AI that suggests replies and reviews calls.',
        problem:'Small shops selling through Zalo, Facebook and livestreams juggle five or six tools: chat in one app, orders in Excel, calls on a personal phone. What they know about a customer is scattered, so staff reply slowly and orders get duplicated.',
        built:'SmartSale is 7 Node.js modules on one PostgreSQL database: each module writes only to its own schema but can join across the others, which is how a customer profile pulls in orders, chats and calls. The modules share one sign-in and one UI frame. Personal Zalo accounts connect through a CLI I wrote on the open-source zca-js library.',
@@ -215,7 +215,7 @@ const CONTENT = {
        stack:['Node.js','Express','PostgreSQL + pgvector','Redis','Socket.IO','Docker Compose','zca-js','AI gateway (Gemini, OpenAI, Groq…)','RAG','AI agent (tool calling)','Meta Graph API','SIP over WebRTC'],
        demo:'https://smartsale.top', github:null},
 
-      {id:'nutricos-saoke', name:'Automated ad spend statements', year:'2026',
+      {id:'nutricos-saoke', sum:["Every day, accounting copied the spend of hundreds of Meta campaigns into statement files by hand, then reconciled it and keyed it into the POS.", "A Windows app and a Google Sheets control panel pull spend from Meta, read each campaign name and fill the right tab and row. Uncertain rows are highlighted yellow with a reason.", "Accounting presses Fill and reviews the yellow rows, saving about 3 hours of manual entry a day."], name:'Automated ad spend statements', year:'2026',
        tagline:'Fills daily Meta ad spend into the accountants\' statement files, reconciles it and pushes it to the POS, for a group of e-commerce brands (Nutricos).',
        problem:'Every day the accountants filtered the spend of hundreds of Meta campaigns across dozens of ad accounts, copied it by hand into the product tabs of several statement files, checked it against the files from ad-account partners and typed it into the POS again. Doing this by hand led to duplicate entries, swapped accounts and missing amounts.',
        built:'I built a Windows app (a WinForms window over a Node.js core) and a control panel inside Google Sheets, both running under the accounting team\'s account. The system pulls spend from the Meta Marketing API, reads each campaign name into brand, product, marketer code and market, and writes it into the right tab and row of the statement file. Rows it is unsure about are still filled, but highlighted in yellow with a reason for the accountant to check.',
@@ -226,7 +226,7 @@ const CONTENT = {
        result:'Accountants press Fill and review the yellow rows. That saves about 3 hours of manual entry a day, and several past days can be refilled in one run. It runs under the accounting account, with a user guide, a product report and technical docs so someone else can take it over.',
        stack:['Node.js','Google Apps Script','Google Sheets API','Meta Marketing API','Pancake POS API','Google OAuth','C# WinForms'],
        demo:null, github:null},
-      {id:'nutricos-translator', name:'Pancake Translator', year:'2026',
+      {id:'nutricos-translator', sum:["Sales staff could not read customers' Khmer texts and voice notes. The old version misheard audio and kept AI keys on each staff machine.", "A Chrome extension adds a Translate button under every message. A Cloudflare Worker holds the AI keys, calls the models and sends translations to a Telegram team for checking.", "Sales see a translation right under each message without leaving Pancake. Revoking one code stops that person immediately."], name:'Pancake Translator', year:'2026',
        tagline:'A Chrome extension that lets sales staff on Pancake translate foreign customers\' text and voice messages into Vietnamese, translate their replies back, and send each translation to a Telegram team for checking (Nutricos).',
        problem:'Sales staff get text and voice messages from foreign customers, mostly in Khmer, that they cannot read. The old extension let the AI listen and translate in one step, so it often misheard the original words, and it kept the AI keys on every staff machine, so a former employee could not be locked out.',
        built:'I rewrote it from scratch in two parts. The Chrome extension (Manifest V3, plain JavaScript, no build step) adds a Translate button under each customer message, downloads voice files and converts them to MP3 when Telegram cannot play them. A Cloudflare Worker with D1 holds every AI key and the Telegram token (AES-GCM encrypted), calls the models on the extension\'s behalf, posts translations to the Telegram group and receives the translators\' replies by webhook.',
@@ -236,7 +236,7 @@ const CONTENT = {
        result:'AI keys no longer sit on staff machines, and locking a code stops that person at once. Sales staff see a Vietnamese translation right under the customer message and can pull the translator-checked version without leaving Pancake.',
        stack:['JavaScript','Chrome Extension MV3','Cloudflare Workers','Cloudflare D1','Gemini (Vertex AI)','ElevenLabs','Telegram Bot API','GitHub Actions'],
        demo:null, github:null},
-      {id:'senai', name:'SenAI', year:'2026',
+      {id:'senai', sum:["Bilingual meetings wait on an interpreter, minutes are written by hand, and many organisations cannot send meeting content to the cloud.", "A LiveKit and Next.js meeting room with its own recognition and translation pipeline per microphone. A fast draft appears at once, then an LLM refines it against a glossary. Runs on-premise.", "With the team, from an empty repo to app.senai.online in three weeks. A translation appears about 220ms after the speaker finishes a sentence."], name:'SenAI', year:'2026',
        tagline:'Real-time multilingual meeting interpreter (Vietnamese and English by default) that runs on-premise for organisations that must keep data in-house, or on commercial APIs.',
        problem:'In a bilingual meeting the whole room waits for the interpreter, and the minutes get compiled by hand afterwards. Many organisations are also not allowed to send meeting content to the cloud, so the system has to run on infrastructure they control.',
        built:'I built the meeting room on LiveKit and the whole Next.js 16 app around it. The main decision was a separate recognition and translation pipeline for each microphone, so one speaker\'s voice never bleeds into another\'s. Subtitles appear while people are still talking; when the meeting ends, a bilingual transcript, a summary and Word/PDF minutes go out by email.',
@@ -248,7 +248,7 @@ const CONTENT = {
        stack:['Next.js 16','React 19','TypeScript','FastAPI','PostgreSQL + pgvector','LiveKit','vLLM','Soniox','ElevenLabs','Docker','Nginx'],
        demo:'https://app.senai.online', github:null},
 
-      {id:'notarex', name:'Notarex', year:'2026',
+      {id:'notarex', sum:["Staff typed dozens of fields from document photos into Word forms by hand, and every office uses its own set of forms.", "Admins upload a Word template and declare each field. AI OCR extracts the data with prompts built from that setup, staff review it, then export Word.", "A new document type needs only configuration, no developer. The queue retries stuck jobs so no case gets stranded."], name:'Notarex', year:'2026',
        tagline:'Digitises the notary office workflow: from a photo of a document to a filled Word form, with a human review step in between.',
        problem:'Records arrive at the notary office as scans or phone photos. Staff retype dozens of fields per record into a Word form, and one mistake means redoing the page. Every office also uses its own templates, so a hard-coded field list would break at the second office.',
        built:'I designed the system so the people running it can extend it without a developer. An admin uploads a Word template, the system reads out its placeholders, and the admin says which document each one comes from. Staff upload photos of the papers, check the extracted values on screen, and export a Word file they can edit in the browser through OnlyOffice. Three roles are scoped per office, so each office only sees its own records.',
@@ -259,7 +259,7 @@ const CONTENT = {
        stack:['Next.js 14','TypeScript','FastAPI','SQLAlchemy async','PostgreSQL 16','Celery','Redis','MinIO','OnlyOffice','Docker'],
        demo:null, github:null},
 
-      {id:'akf', name:'ASC Farm', year:'2026',
+      {id:'akf', sum:["Field work was assigned and confirmed on paper and by text in places with weak signal, so managers could not verify it.", "A Frappe backend generates tasks step by step and assigns them to team leads. Workers use a PWA to photograph finished work with GPS, even offline.", "Every finished task carries a photo with GPS and a watermark. Data syncs when signal returns, with nothing lost or duplicated."], name:'ASC Farm', year:'2026',
        tagline:'Farm production management for two groups who work in very different conditions: a web app for managers and a PWA for field workers.',
        problem:'Field work is a chain of dependent steps, usually done where the signal is weak. Assigning work and confirming it was done ran on paper and chat messages, so managers could not verify anything. That meant the worker app had to work offline, and every completed task had to come with evidence.',
        built:'I built a headless Frappe v15 backend as the task engine: tasks are generated by step, frequency and prerequisite, then assigned to team leads by current load. Workers use a PWA and take completion photos in the app, with GPS and a watermark. With no signal, data goes into an idempotent offline queue and syncs when the connection returns, without losing or duplicating anything. Managers get a satellite heatmap, a calendar, notifications and per-step SOPs.',
@@ -269,7 +269,7 @@ const CONTENT = {
        stack:['React 18','Vite','TypeScript','Tailwind v4','Leaflet + Esri','Frappe v15','MariaDB','Redis','Docker Compose'],
        demo:null, github:'https://github.com/TolaHiep/asc-farm'},
 
-      {id:'lexipet', name:'LexiPet', year:'2026',
+      {id:'lexipet', sum:["Working people rarely open a flashcard app, yet review works best right before you forget.", "A Tauri and Svelte app with a pet on the screen that asks the words due for review, scheduled by FSRS. Data lives in SQLite, so learning works offline.", "Review happens right on the work screen, with no app to open and no network needed. The Windows installer is packaged."], name:'LexiPet', year:'2026',
        tagline:'A desktop vocabulary app: a pet wanders across your screen, now and then asks you a word that is due for review, then gets out of the way.',
        problem:'Working people want to learn a language but rarely open a flashcard app on their own. Review works best right before you forget, in short questions spread through the day, so the app has to be light, work offline and never block the mouse while you do something else.',
        built:'I built it with Tauri 2 and Svelte 5. The pet window is transparent, always on top and click-through while the pet plays on its own, and the pet can walk across monitors with different DPI. Reviews are scheduled with FSRS and data lives in SQLite, so learning works fully offline. The app also has a TOEIC practice-test engine and multilingual content packs.',
@@ -280,7 +280,7 @@ const CONTENT = {
        stack:['Tauri 2','Svelte 5','TypeScript','SQLite','ts-fsrs','Supabase Edge Functions','Gemini API','Vitest'],
        demo:null, github:null},
 
-      {id:'ely-finance', name:'Ely Finance', year:'2026',
+      {id:'ely-finance', sum:["People new to money management drop expense apps because of manual entry, and generic advice does not fit their situation.", "A Telegram bot in plain Python on Gemini function calling. It reads Vietcombank receipts, interviews the user to build a personal plan, and does all money math in code.", "Runs 24/7 on a VM for about $12 a month. Spending is logged automatically without duplicates, and the model never does arithmetic itself."], name:'Ely Finance', year:'2026',
        tagline:'A personal finance assistant on Telegram for people who are not good with money: it gets to know you through an interview, builds a plan for you, logs spending from bank receipts on its own and checks in every evening about the day.',
        problem:'People who are not good with money tend to drop budgeting apps within weeks because every expense has to be typed in, and generic advice like "save 20% of your income" ignores their actual income, debts and habits. To be useful, an assistant has to collect the data itself, understand each person\'s situation and never get the money wrong.',
        built:'I wrote it all in Python 3.12 using only the standard library: no packages to install and no build step. Three layers share one SQLite ledger. The ledger layer owns all money math: amounts are always integer VND, days and months are computed in Vietnam time, and transfers between the user\'s own accounts never count as spending. The Telegram bot is my own agent loop on Gemini function calling. Every 10 minutes a job reads Vietcombank receipt emails over read-only IMAP and dedupes them by order number. A PWA dashboard opens the ledger read-only and is reachable only over Tailscale.',

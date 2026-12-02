@@ -246,6 +246,7 @@ html.pm-open{overflow:hidden}
 .pm__tag{font-size:16px;line-height:1.6;color:#dcdce8;margin:0;max-width:820px;text-align:justify}
 .pm__links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .pm__gal{margin-top:calc(var(--u)*3)}
+.pm__gal+.pm__flow{margin-top:calc(var(--u)*3)!important}
 .pm__stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);background:#05010f;
   aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
 .pm__stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
@@ -263,6 +264,18 @@ html.pm-open{overflow:hidden}
 .pm__row h4{font-family:var(--mono);font-size:var(--t-xs);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin:0 0 10px}
 .pm__row p{font-size:15px;line-height:1.7;color:#d7d8e6;margin:0 0 10px;text-align:justify}
 .pm__row--wide{grid-column:1/-1}
+.pm__sum{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:calc(var(--u)*3)}
+@media (max-width:800px){.pm__sum{grid-template-columns:1fr}}
+.pm__sum>div{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(112,66,248,.07)}
+.pm__sum h4{font-family:var(--mono);font-size:var(--t-xs);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
+.pm__sum p{font-size:16px;line-height:1.6;color:#e6e6f0;margin:0}
+.pm__flow{margin-top:calc(var(--u)*2.5)!important}
+.pm__full{margin-top:calc(var(--u)*3);border-top:1px solid var(--line);padding-top:calc(var(--u)*2)}
+.pm__full summary{cursor:pointer;font-family:var(--mono);font-size:var(--t-xs);font-weight:600;color:#fff;list-style:none}
+.pm__full summary::-webkit-details-marker{display:none}
+.pm__full summary::before{content:"+ ";color:var(--accent)}.pm__full[open] summary::before{content:"− "}
+.pm__full summary:hover{color:var(--accent)}
+.pm__full .pm__grid{margin-top:calc(var(--u)*2)}
 .pm .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 .pm .flow span{font-family:var(--mono);font-size:var(--t-xs);padding:5px 10px;border-radius:6px;border:1px solid var(--line-strong);background:rgba(112,66,248,.12);color:#e4defd}
 .pm .flow i{font-style:normal;color:var(--faint)}
@@ -840,19 +853,22 @@ function openProject(i) {
       <p class="pm__tag">${esc(p.tagline)}</p>
       <div class="pm__links">${p.demo ? `<a class="btn btn--solid" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(c.liveDemo)} ↗</a>` : ''}${p.github ? `<a class="btn btn--line" href="${esc(p.github)}" target="_blank" rel="noopener">${esc(c.viewCode)} ↗</a>` : ''}</div>
     </div>
+    <div class="pm__sum">${(p.sum || []).map((t, k) => `<div><h4>${esc([c.lblProblem, c.lblSolution, c.lblResult][k])}</h4><p>${esc(t)}</p></div>`).join('')}</div>
     <div class="pm__gal">
       <div class="pm__stage"><img src="" alt="">${pmShots.length > 1 ? `<button class="pm__nav pm__nav--p" type="button" data-step="-1" aria-label="‹">‹</button><button class="pm__nav pm__nav--n" type="button" data-step="1" aria-label="›">›</button>` : ''}</div>
       <p class="pm__cap"></p>
       ${pmShots.length > 1 ? `<div class="pm__thumbs">${pmShots.map(([src, cap], k) => `<button type="button" data-shot="${k}" aria-label="${esc(cap)}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
-    <div class="pm__grid">
-      ${row(c.lblProblem, txt(p.problem))}
-      ${row(c.lblResult, txt(p.result))}
-      ${row(c.lblBuilt, txt(p.built) + txt(p.more), true)}
-      ${row(p.flowLbl || c.lblAi, (flow ? `<div class="flow">${flow}</div>` : '') + txt(p.aiNote), true)}
-      ${row(c.lblRole, chips(p.role))}
-      ${row(c.lblStack, chips(p.stack))}
-    </div>`;
+    ${flow ? `<div class="flow pm__flow">${flow}</div>` : ''}
+    <div class="pm__grid">${row(c.lblRole, chips(p.role))}${row(c.lblStack, chips(p.stack))}</div>
+    <details class="pm__full"><summary>${esc(c.lblFull)}</summary>
+      <div class="pm__grid">
+        ${row(c.lblProblem, txt(p.problem))}
+        ${row(c.lblResult, txt(p.result))}
+        ${row(c.lblBuilt, txt(p.built) + txt(p.more), true)}
+        ${row(p.flowLbl || c.lblAi, txt(p.aiNote), true)}
+      </div>
+    </details>`;
   document.querySelectorAll('.pm .btn').forEach(el => starPath.observe(el));
   pmShow(0);
   document.documentElement.classList.add('pm-open');
