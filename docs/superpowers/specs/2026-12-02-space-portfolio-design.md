@@ -247,7 +247,9 @@ text shadow (`.open`). Paragraphs are justified.
   each; wheel, touch or keys stop it.
 - Viewport-height changes (window resize, DevTools, infobars) keep the reader at the same place in the
   current section, so the camera does not fly off on its own.
-- `?motion=full` overrides `prefers-reduced-motion` for previewing.
+- Motion is on for every visitor (the owner's call, 2026-12-03: the system `prefers-reduced-motion` setting is not
+  followed). A small "Motion" switch bottom-left turns it off: remembered in `localStorage`, applied as
+  `html.calm` before first paint, and the scene then renders a still frame.
 
 ## Owner guidance for the build
 

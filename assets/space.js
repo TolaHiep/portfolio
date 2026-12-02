@@ -7,8 +7,8 @@ import { PLANETS, displayRadius, orbitAngle, spinAngle, interpKeyframes, nextTie
 
 const canvas = document.getElementById('space');
 // Reduced motion: keep the slow ambient motion (orbits, spin, star drift) but no camera flight,
-// no parallax: the flight is what triggers motion sickness. ?motion=full previews the full journey.
-const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches && !/motion=full/.test(location.search);
+// no parallax: the flight is what triggers motion sickness. Off only when the visitor flips the motion switch.
+const REDUCE = document.documentElement.classList.contains('calm');  // the page's motion switch (off -> html.calm)
 const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 const SECTIONS = ['top', 'about', 'work', 'awards', 'stack', 'contact'];
 const DEG = Math.PI / 180;

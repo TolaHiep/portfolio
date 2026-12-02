@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nguyen Manh Hiep - Full-stack AI Engineer</title>
+<script>try { if (localStorage.getItem('motion') === 'off') document.documentElement.classList.add('calm'); } catch (e) {}</script>
 <meta name="description" content="Nguyen Manh Hiep - Full-stack AI Engineer: frontend, backend, data, AI/LLM and agent integration, deployment. Real-time meeting interpretation, paperwork digitisation, AI agents in real products.">
 <link rel="canonical" href="https://nguyenmanhhiep.info/">
 <meta property="og:type" content="profile">
@@ -60,11 +61,9 @@ html.no-space #space{display:none}
 #glow{position:fixed;top:0;left:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;
   background:radial-gradient(circle,rgba(112,66,248,.16),rgba(34,211,238,.07) 40%,transparent 62%);
   pointer-events:none;z-index:2;mix-blend-mode:screen;will-change:transform;opacity:0;transition:opacity .4s}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-  #glow{display:none}
-}
+html.calm{scroll-behavior:auto}
+html.calm *{transition:none!important;animation:none!important}
+html.calm #glow{display:none}
 
 /* ─── open: content straight on the sky, no card edge (a soft shade + text shadow for legibility) ─── */
 .open{position:relative;isolation:isolate;text-shadow:0 1px 12px rgba(3,0,20,.95),0 0 2px rgba(3,0,20,.8)}
@@ -141,7 +140,7 @@ html.no-space #space{display:none}
 .btn:nth-child(2)::before{animation-delay:-.8s}.btn:nth-child(3)::before{animation-delay:-1.6s}.btn:nth-child(4)::before{animation-delay:-2.3s}
 @keyframes star-btn{to{offset-distance:100%}}
 /* ponytail: the rim light keeps running under reduced motion (small, moves no content), just slower */
-@media (prefers-reduced-motion:reduce){.btn::before{animation-duration:6s}}
+html.calm .btn::before{animation-duration:6s}
 
 /* ─── hero ─────────────────────────────────────────────────── */
 .hero{min-height:calc(100vh - 68px);display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*8) 0}
@@ -292,7 +291,7 @@ html.pm-open{overflow:hidden}
   .cstar{left:var(--mx);top:var(--my)}
   .cmap__card{position:relative;left:auto!important;top:auto!important;width:auto;margin-top:0}
 }
-@media (prefers-reduced-motion:reduce){.cstar i,.cstar[aria-pressed=true]::before{animation:none}}
+html.calm .cstar i,html.calm .cstar[aria-pressed=true]::before{animation:none}
 .pcard{display:flex;flex-direction:column;color:inherit;text-shadow:0 1px 10px rgba(3,0,20,.95);
   transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
 a.pcard:hover,a.pcard:focus-visible{transform:translateY(-6px)}
@@ -441,6 +440,14 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   border:1px solid rgba(196,181,253,.9);box-shadow:0 0 12px rgba(167,139,250,.6)}
 .star-tip span{position:absolute;left:18px;top:-13px;white-space:nowrap;font-family:var(--mono);font-size:12px;color:#e9e6ff;
   padding:4px 10px;border-radius:999px;background:rgba(3,0,20,.75);border:1px solid rgba(167,139,250,.45)}
+.mtog{position:fixed;left:20px;bottom:20px;z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 8px;
+  border-radius:999px;border:1px solid var(--line);background:rgba(3,0,20,.6);color:var(--muted);cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mtog:hover{color:#fff;border-color:var(--line-strong)}
+.mtog i{position:relative;width:26px;height:14px;border-radius:999px;background:rgba(255,255,255,.18);flex:none}
+.mtog i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff}
+.mtog[aria-checked=true] i{background:var(--accent)}
+.mtog[aria-checked=true] i::after{left:14px}
 .tour{position:fixed;right:20px;bottom:20px;z-index:20;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 14px;
   border-radius:999px;border:1px solid var(--line-strong);background:rgba(3,0,20,.72);color:#fff;cursor:pointer;overflow:hidden;
   font-size:var(--t-sm);font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -577,6 +584,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   </div>
 </main>
 <dialog class="pm" id="pm" aria-labelledby="pm-title"><div class="pm__in" id="pm-in"></div></dialog>
+<button class="mtog" id="mtog" type="button" role="switch"><i aria-hidden="true"></i><span class="mtog__t"></span></button>
 <button class="tour" id="tour" type="button" aria-pressed="false"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t"></span><i class="tour__bar"></i></button>
 <footer class="credits">Sky: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · Stars: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG Database v4.1</a> (CC BY-SA 4.0) · Milky Way: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
 <script src="assets/vendor/gsap.min.js"></script>
@@ -633,6 +641,7 @@ function render() {
   const c = CONTENT[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = c[el.dataset.t]; });
+  const mt = document.getElementById('mtog'); mt.querySelector('.mtog__t').textContent = c.motion; mt.setAttribute('aria-checked', !REDUCE);
   const tb = document.getElementById('tour'); tb.querySelector('.tour__t').textContent = tb.getAttribute('aria-pressed') === 'true' ? c.tourStop : c.tourStart;
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.getElementById('work-count').textContent = c.countFmt(c.projects.length);
@@ -728,8 +737,8 @@ document.addEventListener('click', e => {
 });
 
 /* ─── GSAP motion ──────────────────────────────────────────── */
-// same switch as assets/space.js: ?motion=full previews full motion on a reduced-motion machine
-const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches && !/motion=full/.test(location.search);
+// same switch as assets/space.js: motion is on unless the visitor turned it off with the switch
+const REDUCE = document.documentElement.classList.contains('calm');  // set in <head> from the motion switch
 const FINE = window.matchMedia('(pointer: fine)').matches;
 const hasGSAP = typeof gsap !== 'undefined';
 let heroPlayed = false, typeGen = 0, motionTriggers = [];
@@ -888,6 +897,13 @@ pm.addEventListener('click', e => {
 });
 pm.addEventListener('keydown', e => { if (e.key === 'ArrowRight') pmShow(pmAt + 1); else if (e.key === 'ArrowLeft') pmShow(pmAt - 1); });
 document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) openProject(+o.dataset.open); });
+
+// motion switch: on by default for everyone; off is remembered and applied on reload
+const mtog = document.getElementById('mtog');
+mtog.addEventListener('click', () => {
+  try { localStorage.setItem('motion', REDUCE ? 'on' : 'off'); } catch (e) {}
+  location.reload();
+});
 
 // guided tour: flicks section to section (1.4-2 s each, brisk like a mouse wheel, so the warp stars streak) with a 2 s stop at each, so the camera flies
 // the whole journey as if scrolled by hand; any wheel, touch, key or the button stops it and hands back control.
