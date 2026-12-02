@@ -13,7 +13,7 @@ const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 const SECTIONS = ['top', 'about', 'work', 'awards', 'stack', 'contact'];
 const DEG = Math.PI / 180;
 
-// tier 0: everything · 1: no trails · 2: + DPR 1 · 3: + half the galaxy's points. Lite starts at 1.
+// tier 0-1: everything · 2: DPR 1 · 3: + half the galaxy's points. Lite starts at 1.
 let tier = LITE ? 1 : 0;
 
 let renderer;
@@ -399,8 +399,6 @@ const belt = (() => {
 // planets
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const daysNow = (Date.now() - J2000) / 864e5;
-const trailOn = () => tier === 0;
-const TRAIL_N = 160, DRIFT = new THREE.Vector3(-0.25, -1, -0.35).normalize(), DRIFT_SPEED = 0.16;
 
 const bodies = PLANETS.map((p, idx) => {
   const r = displayRadius(p.aAU);
@@ -439,20 +437,8 @@ const bodies = PLANETS.map((p, idx) => {
   }
   scene.add(holder);
 
-  // helix trail (Mẫu 1 look): newest point first, older points pushed back along DRIFT
-  const tpos = new Float32Array(TRAIL_N * 3), tcol = new Float32Array(TRAIL_N * 3);
-  const base = hex(p.kind === 'earth' ? '#5fb4ff' : p.colors[1]);
-  for (let i = 0; i < TRAIL_N; i++) { const k = (1 - i / TRAIL_N) ** 1.6; tcol.set([base.r * k, base.g * k, base.b * k], i * 3); }
-  const tg = new THREE.BufferGeometry();
-  tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); tg.setAttribute('color', new THREE.BufferAttribute(tcol, 3));
-  const trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true,
-    depthWrite: false, blending: THREE.AdditiveBlending }));
-  trail.frustumCulled = false; scene.add(trail);
-
   const phase = (p.L0deg + 360 * daysNow / (365.25 * p.periodYears)) * DEG;
-  // trail spans ~1.2 orbits, but never more than 14 s of history
-  const step = Math.min(1.2 * p.periodYears * 20, 14) / TRAIL_N;
-  return { p, r, holder, mesh, clouds, trail, tpos, phase, step, acc: 0, filled: false };
+  return { p, r, holder, mesh, clouds, phase };
 });
 const byName = Object.fromEntries(bodies.map(b => [b.p.name, b]));
 
@@ -465,13 +451,13 @@ const GAL_LOOK = galCentre.clone().addScaledVector(toSun, 260).toArray();
 // hero); on portrait screens there is no side, so it stays centred behind the text.
 const heroShift = () => { const tanH = Math.tan(27.5 * DEG) * cam.aspect;
   return cam.aspect < 1.1 ? 0 : 41 * 0.45 * tanH; };
-const ABOUT_X = 0.66, ABOUT_Y = -72;  // ponytail: tuned by eye at 16:9-21:9
+const ABOUT_X = -0.66, ABOUT_Y = -72;  // ponytail: tuned by eye at 16:9-21:9
 function keyframes(t) {
   const sat = byName.Saturn.holder.position, a = t * 0.04;
   const around = (d, h) => v(sat.x + Math.cos(a + 0.6) * d, sat.y + h, sat.z + Math.sin(a + 0.6) * d);
   return [
     { pos: v(0, 14, 40), look: v(-heroShift(), cam.aspect < 1.1 ? 18 : 2, 0), dim: 1 },  // 1 Hero: whole system, large, right of the name
-    // 2 About: system small in the top-left corner, clear of the text column and the portrait (phones: centred)
+    // 2 About: system small in the top-right corner, above the portrait (phones: centred)
     { pos: v(0, 30, 95), look: cam.aspect < 1.1 ? v(0, 0, 0) : v(ABOUT_X * 100 * Math.tan(27.5 * DEG) * cam.aspect, ABOUT_Y, 0), dim: 1 },
     { pos: v(0, 30, 95), look: v(cam.aspect < 1.1 ? 0 : heroShift() * 2.3, cam.aspect < 1.1 ? -40 : 4, 0), dim: 1 }, // 3 Work: system small, behind the card column; open sky for the project constellation
     { pos: around(6.5, 2.2), look: v(sat.x, sat.y, sat.z), dim: 1 }, // 4 Awards: around Saturn
@@ -515,7 +501,6 @@ let sampleT = 0, sampleN = 0, sampleSum = 0;
 function applyTier() {
   if (tier >= 2) renderer.setPixelRatio(1);
   if (tier >= 3 && diskStars) diskStars.geometry.setDrawRange(0, diskStars.geometry.attributes.position.count / 2);
-  for (const b of bodies) b.trail.visible = trailOn();
 }
 applyTier();
 
@@ -525,15 +510,6 @@ function updateBodies(dt) {
     b.holder.position.set(Math.cos(a) * b.r, 0, -Math.sin(a) * b.r);
     b.mesh.rotation.y = spinAngle(b.p.dayHours, t);
     if (b.clouds) b.clouds.rotation.y = spinAngle(b.p.dayHours, t) * 1.15;
-    if (!trailOn()) continue;
-    const P = b.tpos, hp = b.holder.position;
-    if (!b.filled) { for (let i = 0; i < TRAIL_N; i++) P.set([hp.x, hp.y, hp.z], i * 3); b.filled = true; }
-    const dx = DRIFT.x * DRIFT_SPEED * dt, dy = DRIFT.y * DRIFT_SPEED * dt, dz = DRIFT.z * DRIFT_SPEED * dt;
-    for (let i = 3; i < P.length; i += 3) { P[i] += dx; P[i + 1] += dy; P[i + 2] += dz; }
-    b.acc += dt;
-    if (b.acc >= b.step) { b.acc %= b.step; P.copyWithin(3, 0, P.length - 3); }
-    P[0] = hp.x; P[1] = hp.y; P[2] = hp.z;
-    b.trail.geometry.attributes.position.needsUpdate = true;
   }
 }
 
