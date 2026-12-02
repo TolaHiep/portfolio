@@ -205,6 +205,50 @@ retune to Mẫu 1 feel: slide-in from left/right + fade for section heads and ca
   text readable everywhere, VI/EN switch keeps sync, reduced-motion and no-WebGL fallbacks
   work, no console errors.
 
+## As built (2026-12-03), superseding the parts above where they differ
+
+Decided with the owner during review; the code is the reference, this is the map.
+
+**Sky and galaxy (real data, drawn in code)**
+- Background sky: ESA Gaia all-sky map reprojected to the galactic frame (`assets/sky/milkyway-*.webp`,
+  black point lowered for depth) on a sphere that follows the camera.
+- Stars: the HYG v4.1 catalogue (`assets/sky/stars.bin`) as a point shader with real
+  positions, magnitudes and B-V colours; they twinkle and the brightest get diffraction spikes.
+  Hovering a named bright star shows its name and distance (`stars.json`); no hint line in the page.
+- Contact: the Milky Way seen face-on (NASA/JPL-Caltech/R. Hurt illustration, `galaxy-*.webp`) plus
+  points sampled from it; the Sun is a small twinkling glint in it. On wide screens the view turns so
+  the spiral sits in the right half, beside the contact text.
+- Warp field: a box of 3D stars wrapping round the camera; scrolling streaks them radially (tails capped).
+- The old Mẫu 1 starfield pass and the planet helix trails are removed.
+- Credits for Gaia (CC BY-SA 3.0 IGO), HYG (CC BY-SA 4.0) and R. Hurt are in the footer.
+
+**Readability** replaces glass panels: content sits on the open sky with a soft radial shade and
+text shadow (`.open`). Paragraphs are justified.
+
+**Sections**
+- Hero line (VI): "Tôi xây sản phẩm web chạy thật cho doanh nghiệp, phần lớn là tự động hoá nghiệp vụ
+  và đưa LLM, AI agent vào quy trình làm việc hằng ngày." EN as worded by the owner.
+- About: text left, portrait right; three paragraphs (real-sky note and astronomy, how I build, what a
+  good system is). The camera puts the solar system small in the top-right corner, above the portrait.
+- Work: a project constellation (one star per project). Hover/focus previews a card in the left column;
+  click (star, cover or "View details") opens a two-pane popup: screen gallery left, story right
+  (Problem / Solution / Result summary, data flow, role, stack, then the full write-up folded).
+  Only live-demo links are shown; no GitHub or private-repo line.
+- Feature screens in `assets/shots/<project id>/n.webp`: from the repo's screenshots (ASC Farm, Notarex,
+  SenAI), the public landing page (SmartSale) and the real Ely dashboard on a fake demo ledger.
+  No real customer or company data; projects without safe screens show their cover only.
+- Awards: carousel images fill a 3:2 frame, no border or letterbox.
+- Stack: every item with a logo (now including ChatGPT/OpenAI) in the pyramid, the rest as one line.
+- Contact: title, line, Email/CV buttons, then Phone / LinkedIn / GitHub rows; on desktop it and the
+  footer fit the last screen exactly. No slide-in reveal there.
+
+**Behaviour**
+- "Take the tour" button: glides section to section like a mouse-wheel flick (1.4-2 s), stops 2 s at
+  each; wheel, touch or keys stop it.
+- Viewport-height changes (window resize, DevTools, infobars) keep the reader at the same place in the
+  current section, so the camera does not fly off on its own.
+- `?motion=full` overrides `prefers-reduced-motion` for previewing.
+
 ## Owner guidance for the build
 
 "I like Mẫu 1's design, without the black hole. I like the solar system and want to see it
