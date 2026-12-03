@@ -3,7 +3,7 @@
    (html.no-space shows the CSS gradient instead). */
 import * as THREE from './vendor/three.module.min.js';
 import { PLANETS, displayRadius, orbitAngle, spinAngle, interpKeyframes, nextTier,
-         journeyAt, isJump } from './space-math.js?v=20261203b';
+         journeyAt, isJump } from './space-math.js?v=20261203c';
 
 const canvas = document.getElementById('space');
 // Reduced motion: keep the slow ambient motion (orbits, spin, star drift) but no camera flight,

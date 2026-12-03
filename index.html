@@ -11,7 +11,14 @@
 <meta property="og:url" content="https://nguyenmanhhiep.info/">
 <meta property="og:title" content="Nguyen Manh Hiep - Full-stack AI Engineer">
 <meta property="og:description" content="Full-stack AI Engineer who builds products that run for real: real-time interpreted meetings, paperwork digitisation, AI agents for sales and personal finance.">
-<meta property="og:image" content="https://nguyenmanhhiep.info/assets/portrait/nguyen-manh-hiep-portrait.jpg">
+<meta property="og:site_name" content="Nguyen Manh Hiep">
+<!-- link preview (Facebook, Zalo, Messenger, LinkedIn, X): a landscape 1.91:1 card; width/height let the first share show it before the scraper has fetched it -->
+<meta property="og:image" content="https://nguyenmanhhiep.info/assets/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nguyen Manh Hiep - Full-stack AI Engineer, over a 3D solar system">
+<meta name="twitter:image" content="https://nguyenmanhhiep.info/assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
@@ -41,11 +48,11 @@
   --r:18px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:radial-gradient(ellipse at 70% 10%,#1b0b45 0,#030014 55%) fixed #030014}
+html{overflow-x:clip;scroll-behavior:smooth;background:radial-gradient(ellipse at 70% 10%,#1b0b45 0,#030014 55%) fixed #030014}
 body{
   margin:0;background:transparent;color:var(--ink);
   font-family:var(--sans);font-size:var(--t-base);line-height:1.6;
-  letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:clip;
 }
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;height:auto}
@@ -109,9 +116,26 @@ html.calm *{transition:none!important;animation:none!important}
   font-family:var(--mono);font-size:var(--t-xs);font-weight:600;transition:background .2s,color .2s}
 .lang button:hover{color:var(--ink)}
 .lang button[aria-pressed=true]{background:var(--grad);color:#fff}
-@media (max-width:900px){.bar__role{display:none}}
-@media (max-width:600px){.bar__nav{gap:var(--u)}.bar__link{padding:0 10px;font-size:var(--t-xs)}
-  .bar__links{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
+@media (max-width:900px){.bar__role,.bar__id i{display:none}}
+.bar__menu{display:none}
+/* phone: links fold into a ☰ dropdown so the bar stays one slim row */
+@media (max-width:700px){
+  .bar__in{height:56px;padding:0 12px}
+  .bar__nav{gap:10px}
+  .bar__menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border:1px solid var(--line-strong);
+    border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;order:2}
+  .bar__menu i,.bar__menu i::before,.bar__menu i::after{display:block;width:16px;height:2px;border-radius:2px;background:currentColor;position:relative;transition:transform .2s,background .2s}
+  .bar__menu i::before,.bar__menu i::after{content:"";position:absolute;left:0}
+  .bar__menu i::before{top:-5px}.bar__menu i::after{top:5px}
+  .bar__menu[aria-expanded=true] i{background:transparent}
+  .bar__menu[aria-expanded=true] i::before{transform:translateY(5px) rotate(45deg)}
+  .bar__menu[aria-expanded=true] i::after{transform:translateY(-5px) rotate(-45deg)}
+  .bar__links{position:absolute;top:calc(100% + 6px);right:12px;left:12px;flex-direction:column;align-items:stretch;gap:2px;
+    padding:8px;border-radius:16px;background:rgba(10,5,32,.97);border-color:var(--line-strong);
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.8);overflow:visible;visibility:hidden;opacity:0;transform:translateY(-6px);
+    transition:opacity .18s,transform .18s,visibility 0s .18s}
+  .bar.is-open .bar__links{visibility:visible;opacity:1;transform:none;transition:opacity .18s,transform .18s}
+  .bar__link{min-height:46px;padding:0 16px;border-radius:10px;font-size:var(--t-sm)}}
 
 /* ─── buttons: Mẫu 1 StarButton ─────────────────────────────
    ::before = a light travelling the border (offset-path set per button by a ResizeObserver);
@@ -308,6 +332,8 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   border-bottom:1px solid transparent;transition:border-color .2s}
 .proj__src:hover{border-color:var(--accent)}
 .psr__txt,.contact__sub,.about p,.hero__sub,.pcard p{text-align:justify;text-justify:inter-word;hyphens:auto}
+/* phone: a narrow justified column opens wide gaps between words, so plain left-aligned text there */
+@media (max-width:600px){.psr__txt,.contact__sub,.about p,.hero__sub,.pcard p,.pm__row p{text-align:left;text-wrap:pretty}}
 
 /* ─── awards ───────────────────────────────────────────────── */
 .awards-card{padding:calc(var(--u)*4)}
@@ -452,7 +478,13 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .tour__bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
 .tour[aria-pressed=true] .tour__bar{animation:tourbar var(--dwell,8s) linear forwards}
 @keyframes tourbar{to{transform:scaleX(1)}}
-@media (max-width:600px){.tour{right:12px;bottom:12px}}
+@media (max-width:600px){
+  .tour{right:12px;bottom:12px;width:44px;padding:0;justify-content:center}
+  .tour .tour__t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .mtog{left:12px;bottom:12px;min-height:44px;padding:0 9px}
+  .mtog .mtog__t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .credits{padding-bottom:72px}}
+@media (min-width:601px){.credits{padding-left:200px;padding-right:200px}}
 .credits{position:relative;text-align:center;padding:0 24px 18px;font-family:var(--mono);font-size:11px;color:var(--faint)}
 .credits a{color:inherit;text-decoration:underline dotted}
 </style>
@@ -466,13 +498,14 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
   <div class="bar__in">
     <a class="bar__id" href="#top">NMH <i>/</i> <span class="bar__role" data-t="barRole"></span></a>
     <nav class="bar__nav">
-      <div class="bar__links">
+      <div class="bar__links" id="bar-links">
         <a class="bar__link" href="#about" data-t="aboutTitle"></a>
         <a class="bar__link" href="#work" data-t="navWork"></a>
         <a class="bar__link" href="#awards" data-t="awardsTitle"></a>
         <a class="bar__link" href="#stack" data-t="navStack"></a>
         <a class="bar__link" href="#contact" data-t="navContact"></a>
       </div>
+      <button class="bar__menu" id="bar-menu" type="button" aria-expanded="false" aria-controls="bar-links" aria-label="Menu"><i aria-hidden="true"></i></button>
       <div class="lang">
         <button data-lang="vi">VI</button>
         <button data-lang="en">EN</button>
@@ -579,12 +612,12 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 <dialog class="pm" id="pm" aria-labelledby="pm-title"><div class="pm__in" id="pm-in"></div></dialog>
 <button class="mtog" id="mtog" type="button" role="switch"><i aria-hidden="true"></i><span class="mtog__t"></span></button>
 <button class="tour" id="tour" type="button" aria-pressed="false"><span class="tour__ic" aria-hidden="true"></span><span class="tour__t"></span><i class="tour__bar"></i></button>
-<footer class="credits">Sky: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · Stars: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG Database v4.1</a> (CC BY-SA 4.0) · Milky Way: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
+<footer class="credits"><span data-t="credSky"></span>: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · <span data-t="credStars"></span>: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG Database v4.1</a> (CC BY-SA 4.0) · <span data-t="credMw"></span>: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
-<script src="assets/content.js?v=20261203b"></script>
+<script src="assets/content.js?v=20261203c"></script>
 <!-- bump ?v= on every release of these files (and the import in space.js): Pages caches them 10 min -->
-<script type="module" src="assets/space.js?v=20261203b"></script>
+<script type="module" src="assets/space.js?v=20261203c"></script>
 <script>
 
 /* The prompt rules below are quoted (condensed) from the real source in
@@ -635,6 +668,7 @@ function render() {
   const c = CONTENT[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = c[el.dataset.t]; });
+  if (matchMedia('(hover: none)').matches) document.querySelector('.cmap__hint').textContent = c.mapHintTouch;
   const mt = document.getElementById('mtog'); mt.querySelector('.mtog__t').textContent = c.motion; mt.setAttribute('aria-checked', !REDUCE);
   const tb = document.getElementById('tour'); tb.querySelector('.tour__t').textContent = tb.getAttribute('aria-pressed') === 'true' ? c.tourStop : c.tourStart;
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
@@ -657,11 +691,11 @@ function render() {
         <div class="awards__track" id="awards-track">
           ${AWARD.pics.map((src, i) => `<img src="${esc(src)}" alt="${esc(aw.items[i] || aw.t)}" loading="${i ? 'lazy' : 'eager'}">`).join('')}
         </div>
-        <button class="awards__nav awards__nav--prev" type="button" data-award-dir="-1" aria-label="Previous award">&lsaquo;</button>
-        <button class="awards__nav awards__nav--next" type="button" data-award-dir="1" aria-label="Next award">&rsaquo;</button>
+        <button class="awards__nav awards__nav--prev" type="button" data-award-dir="-1" aria-label="${esc(c.lblPrevPic)}">&lsaquo;</button>
+        <button class="awards__nav awards__nav--next" type="button" data-award-dir="1" aria-label="${esc(c.lblNextPic)}">&rsaquo;</button>
       </div>
       <div class="awards__dots">
-        ${AWARD.pics.map((_, i) => `<button class="awards__dot" type="button" data-award-index="${i}" aria-label="Show award ${i + 1}"></button>`).join('')}
+        ${AWARD.pics.map((_, i) => `<button class="awards__dot" type="button" data-award-index="${i}" aria-label="${esc(c.lblPic)} ${i + 1}"></button>`).join('')}
       </div>
     </div>`;
   updateAwardsCarousel(awardIndex);
@@ -677,7 +711,9 @@ function render() {
 
   // Mẫu 1 Skills: every brand logo in one pyramid (widest row first), the rest of the stack as one line
   const all = c.stack.flatMap(g => g.items), logos = all.filter(i => ICON[i]), words = all.filter(i => !ICON[i]);
-  const rows = []; for (let n = 8, k = 0; k < logos.length; k += n, n = Math.max(1, n - 2)) rows.push(logos.slice(k, k + n));
+  // ponytail: phones get even rows of 5 (8-6-4-2 wraps into stragglers there); not re-laid on rotate, only on the next render
+  const narrow = innerWidth <= 600, rows = [];
+  for (let n = narrow ? 5 : 8, k = 0; k < logos.length; k += n, n = narrow ? n : Math.max(1, n - 2)) rows.push(logos.slice(k, k + n));
   document.getElementById('keys').innerHTML = `
     <p class="stack-sub" data-reveal>${esc(c.stackSub)}</p>
     <div class="pyr" data-reveal>${rows.map(r => `<div class="pyr__row">${r.map(i => `
@@ -837,8 +873,6 @@ const SHOTS = {
   smartsales: [['Trang giới thiệu', 'Landing page'], ['Hộp thư chung cho mọi kênh', 'One inbox for every channel'],
     ['Trợ lý AI trả lời và lên đơn', 'AI assistant replies and takes orders'], ['Đơn, kho, hoá đơn một chỗ', 'Orders, stock and invoices in one place']],
   senai: [['Trang giới thiệu', 'Landing page'], ['Giải pháp', 'Solution'], ['Cách hoạt động', 'How it works'], ['Kiến trúc', 'Architecture'], ['Đăng nhập ứng dụng', 'App sign-in']],
-  notarex: [['Bảng điều khiển quản trị', 'Admin dashboard'], ['Bảng điều khiển nhân viên', 'Staff dashboard'], ['Hồ sơ', 'Dossiers'],
-    ['Tài liệu', 'Documents'], ['Mẫu văn bản', 'Document templates'], ['Mẫu của nhân viên', 'Staff templates']],
   akf: [['Tổng quan', 'Dashboard'], ['Vùng sản xuất', 'Zones'], ['Quy trình', 'Processes'], ['Lịch công việc', 'Calendar'], ['KPI', 'KPIs'],
     ['Bản đồ nhiệt', 'Heatmap'], ['Thông báo', 'Notifications'], ['Việc trên điện thoại (PWA)', 'Field tasks on the phone (PWA)'], ['Cài đặt', 'Settings']],
   'ely-finance': [['Tháng này', 'This month'], ['Xu hướng 6 tháng', 'Six-month trend'], ['Giao dịch', 'Transactions']]
@@ -935,8 +969,14 @@ async function tour() {
   const run = ++tourRun;
   const pause = ms => new Promise(res => setTimeout(() => res(run === tourRun), ms));
   tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStop;
-  for (const id of ['top', 'about', 'work', 'awards', 'stack', 'contact']) {
-    const to = sectionTop(id);
+  const ids = ['top', 'about', 'work', 'awards', 'stack', 'contact'], end = document.documentElement.scrollHeight - innerHeight;
+  // each section's top; on phones (sections run 2+ screens) also a stop per further screen, so nothing is flown past
+  const stops = [], step = innerWidth <= 700 ? innerHeight * 0.7 : Infinity;
+  ids.forEach((id, i) => {
+    const top = sectionTop(id), next = i < ids.length - 1 ? sectionTop(ids[i + 1]) : end + innerHeight;
+    for (let y = top; y < next - innerHeight * 0.35 && y <= end; y += step) stops.push(Math.min(y, end));
+  });
+  for (const to of stops) {
     if (!await glide(run, to, glideTime(to - scrollY))) return;
     if (!await pause(2000)) return;                                   // a short stop at each section
   }
@@ -947,7 +987,13 @@ function stopTour() {
   tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.querySelector('.tour__t').textContent = CONTENT[lang].tourStart;
 }
 tourBtn.addEventListener('click', () => tourBtn.getAttribute('aria-pressed') === 'true' ? stopTour() : tour());
-['wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); else tourRun++; }, { passive: true }));
+['wheel', 'touchstart'].forEach(ev => addEventListener(ev, e => { if (tourBtn.contains(e.target)) return;   // its own tap is the click below
+  if (tourBtn.getAttribute('aria-pressed') === 'true') stopTour(); else tourRun++; }, { passive: true }));
+// phone ☰: toggles the link dropdown; any tap elsewhere, a link, or Esc closes it
+const topBar = document.querySelector('.bar'), barMenu = document.getElementById('bar-menu');
+const setMenu = open => { topBar.classList.toggle('is-open', open); barMenu.setAttribute('aria-expanded', open); };
+document.addEventListener('click', e => setMenu(!!e.target.closest('#bar-menu') && !topBar.classList.contains('is-open')));
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 // menu, CTA and footer links to a section: one glide there (the tour's pace) instead of a jump
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href').slice(1);
