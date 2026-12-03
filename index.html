@@ -398,6 +398,12 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .contact__list a[href^="tel"]::after,.contact__list a[href^="mailto"]::after{content:""}
 .contact__list a:hover,.contact__list a:hover::after{color:var(--accent)}
 @media (max-width:420px){.contact__list>div{grid-template-columns:1fr;gap:4px}}
+/* phone: buttons in even pairs (2+2 in the hero; email on its own row, the two CVs under it), and links never split mid-word */
+@media (max-width:600px){
+  .hero__cta,.contact__cta{display:grid;grid-template-columns:1fr 1fr}
+  .contact__cta>:first-child{grid-column:1/-1}
+  .contact__list dd{font-size:15px;overflow-wrap:normal}
+  .contact__list a{white-space:nowrap}}
 .foot{padding:calc(var(--u)*4) 0;border-top:1px solid var(--line);
   font-family:var(--mono);font-size:var(--t-xs);color:var(--muted);
   display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--u)}
