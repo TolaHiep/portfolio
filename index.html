@@ -484,6 +484,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 .tour__bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(0)}
 .tour[aria-pressed=true] .tour__bar{animation:tourbar var(--dwell,8s) linear forwards}
 @keyframes tourbar{to{transform:scaleX(1)}}
+@media (max-width:700px){.tour{display:none}}   /* phones: no guided tour, a thumb scroll is the tour there */
 @media (max-width:600px){
   .tour{right:12px;bottom:12px;width:44px;padding:0;justify-content:center}
   .tour .tour__t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -621,7 +622,7 @@ a.pcard:hover .pcard__img img{transform:scale(1.06)}
 <footer class="credits"><span data-t="credSky"></span>: <a href="https://www.esa.int/ESA_Multimedia/Images/2018/04/Gaia_s_sky_in_colour2" target="_blank" rel="noopener">ESA/Gaia/DPAC</a> (CC BY-SA 3.0 IGO, reprojected) · <span data-t="credStars"></span>: <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener">HYG Database v4.1</a> (CC BY-SA 4.0) · <span data-t="credMw"></span>: <a href="https://www.spitzer.caltech.edu/image/ssc2008-10a-a-roadmap-to-the-milky-way" target="_blank" rel="noopener">NASA/JPL-Caltech/R. Hurt (SSC/Caltech)</a></footer>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
-<script src="assets/content.js?v=20261203c"></script>
+<script src="assets/content.js?v=20261203d"></script>
 <!-- bump ?v= on every release of these files (and the import in space.js): Pages caches them 10 min -->
 <script type="module" src="assets/space.js?v=20261203c"></script>
 <script>
@@ -867,9 +868,14 @@ function showProject(i, animate = true) {
 cmap.addEventListener('pointerover', e => { const st = e.target.closest('.cstar');
   if (st && e.pointerType === 'mouse' && +st.dataset.i !== cmapActive) showProject(+st.dataset.i); });
 cmap.addEventListener('focusin', e => { const st = e.target.closest('.cstar'); if (st && +st.dataset.i !== cmapActive) showProject(+st.dataset.i); });
+// touch: the first tap on a star previews it (what hover does with a mouse), a second tap on that star opens it
+let cmapTouch = false, cmapPeek = -1;
+cmap.addEventListener('pointerdown', e => { cmapTouch = e.pointerType !== 'mouse'; });
 cmap.addEventListener('click', e => { const st = e.target.closest('.cstar'); if (!st) return;
-  if (+st.dataset.i !== cmapActive) showProject(+st.dataset.i, false);
-  openProject(+st.dataset.i); });
+  const i = +st.dataset.i;
+  if (cmapTouch && i !== cmapPeek) { cmapPeek = i; if (i !== cmapActive) showProject(i); return; }
+  if (i !== cmapActive) showProject(i, false);
+  openProject(i); });
 new ResizeObserver(drawLines).observe(cmap);
 cmap.querySelector('.cmap__card').addEventListener('transitionend', e => { if (e.propertyName === 'top') drawLines(); });
 
