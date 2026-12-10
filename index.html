@@ -828,9 +828,9 @@ document.querySelectorAll('.btn').forEach(el => starPath.observe(el));
 // project constellation: stars at fixed spots (desktop x,y · phone x,y · size), lines between them;
 // hover, focus or tap a star to open its card beside it (below the map on phones)
 const CMAP = {
-  stars: [[12, 56, 22, 8, 12], [27, 22, 72, 14, 9], [31, 84, 30, 30, 8], [46, 46, 70, 40, 12],
-          [62, 16, 24, 54, 9], [65, 74, 74, 66, 9], [81, 36, 30, 80, 10], [91, 70, 72, 92, 9]],
-  links: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [5, 7]]
+  stars: [[12, 56, 22, 6, 12], [27, 22, 72, 16, 9], [31, 84, 30, 27, 8], [46, 46, 70, 38, 12],
+          [62, 16, 24, 49, 9], [65, 74, 74, 60, 9], [81, 36, 30, 71, 10], [91, 70, 72, 82, 9], [97, 26, 36, 93, 10]],
+  links: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7], [5, 7], [6, 8], [7, 8]]
 };
 let cmapActive = 0;
 const cmap = document.getElementById('projects');
@@ -887,7 +887,11 @@ const SHOTS = {
   senai: [['Trang giới thiệu', 'Landing page'], ['Giải pháp', 'Solution'], ['Cách hoạt động', 'How it works'], ['Kiến trúc', 'Architecture'], ['Đăng nhập ứng dụng', 'App sign-in']],
   akf: [['Tổng quan', 'Dashboard'], ['Vùng sản xuất', 'Zones'], ['Quy trình', 'Processes'], ['Lịch công việc', 'Calendar'], ['KPI', 'KPIs'],
     ['Bản đồ nhiệt', 'Heatmap'], ['Thông báo', 'Notifications'], ['Việc trên điện thoại (PWA)', 'Field tasks on the phone (PWA)'], ['Cài đặt', 'Settings']],
-  'ely-finance': [['Tháng này', 'This month'], ['Xu hướng 6 tháng', 'Six-month trend'], ['Giao dịch', 'Transactions']]
+  'ely-finance': [['Tiền đang có và dòng tiền tới kỳ lương', 'Cash on hand and cash flow to payday'], ['Xu hướng 6 tháng', 'Six-month trend'],
+    ['Giao dịch theo ngày', 'Transactions by day'], ['Tài sản ròng và kế hoạch', 'Net worth and plan']],
+  smartform: [['Chụp biểu mẫu giấy', 'Capture a paper form'], ['Kho mẫu có sẵn', 'Template library'], ['Điền sẵn từ hồ sơ', 'Prefilled from a profile'],
+    ['Ô AI chưa chắc phải xem lại', 'Uncertain fields must be reviewed'], ['Xem lại trước khi xuất', 'Review before export'],
+    ['AI gợi ý, người dùng xác nhận', 'AI suggests, the user confirms'], ['Thu thập thông tin nhiều người', 'Collect details from many people']]
 };
 const pm = document.getElementById('pm'), pmIn = document.getElementById('pm-in');
 let pmShots = [], pmAt = 0;
